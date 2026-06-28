@@ -2,6 +2,7 @@ import Phaser from "phaser";
 import { GridRenderer } from "../systems/map/GridRenderer";
 import { MapData } from "../systems/map/MapData";
 import { TileRenderer } from "../systems/map/TileRenderer";
+import { MapInputHandler } from "../systems/input/MapInputHandler";
 
 export class MainScene extends Phaser.Scene {
   private mapData!: MapData;
@@ -18,5 +19,7 @@ export class MainScene extends Phaser.Scene {
 
     const gridRenderer = new GridRenderer(this);
     gridRenderer.draw();
+
+    new MapInputHandler(this, this.mapData);
   }
 }
