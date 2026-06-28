@@ -1,8 +1,6 @@
 import { useEffect } from "react";
 import { Game } from "../game/core/Game";
-import { SelectedTilePanel } from "../ui/hud/SelectedTilePanel";
-import { ModeSelector } from "../ui/hud/ModeSelector";
-import { GameInfoPanel } from "../ui/hud/GameInfoPanel";
+import { HUD } from "../ui/hud/HUD";
 
 function App() {
   useEffect(() => {
@@ -18,9 +16,7 @@ function App() {
         id="game-container"
         style={{ width: "100%", height: "100%", margin: 0, padding: 0 }}
       />
-      <SelectedTilePanel />
-      <GameInfoPanel />
-      <ModeSelector />
+      <HUD />
     </div>
   );
 }

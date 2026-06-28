@@ -1,0 +1,174 @@
+🧩 FASE 17 — VALIDAÇÃO + FEEDBACK (BUILD FAIL)
+
+Implementar validação de recursos antes de construir e sistema de feedback ao jogador quando a ação falhar.
+
+⸻
+
+🎯 Objetivo
+
+* Impedir construção sem ouro suficiente
+* Emitir evento de erro
+* Mostrar feedback na UI
+
+⸻
+
+📦 Requisitos obrigatórios
+
+⸻
+
+1. Atualizar EventTypes
+
+Arquivo:
+
+shared/types/EventTypes.ts
+
+Adicionar:
+
+“buildFailed”
+
+Payload:
+
+{
+reason: “NO_GOLD”,
+cost: number,
+currentGold: number
+}
+
+⸻
+
+2. Atualizar BuildManager
+
+Arquivo:
+
+game/systems/build/BuildManager.ts
+
+ANTES de construir:
+
+const gold = gameBridge.getGold()
+const cost = 10
+
+SE mode === “build”:
+
+SE gold < cost:
+
+eventBus.emit(“buildFailed”, {
+reason: “NO_GOLD”,
+cost: cost,
+currentGold: gold
+})
+
+return
+
+Se passar na validação:
+
+seguir fluxo normal (emit “tileUpdated”)
+
+⸻
+
+IMPORTANTE:
+
+* NÃO remover lógica existente
+* NÃO mover responsabilidade de recursos
+* BuildManager apenas valida
+
+⸻
+
+3. Atualizar GameBridge
+
+Arquivo:
+
+game/core/GameBridge.ts
+
+Adicionar:
+
+onBuildFailed(callback)
+
+Implementação:
+
+* Escutar “buildFailed” no EventBus
+* Repassar para UI
+
+⸻
+
+4. Criar ActionFeedback
+
+Arquivo:
+
+ui/hud/ActionFeedback.tsx
+
+Comportamento:
+
+* Escutar GameBridge.onBuildFailed
+* Mostrar mensagem temporária
+* Sumir após ~1.5s
+
+Mensagem:
+
+“❌ Ouro insuficiente (10 necessário)”
+
+Estado:
+
+message: string | null
+
+Fluxo:
+
+1. Recebe evento
+2. Define mensagem
+3. Inicia timeout
+4. Limpa mensagem
+
+IMPORTANTE:
+
+* NÃO usar EventBus direto
+* UI só usa GameBridge
+
+⸻
+
+5. Integrar no HUD
+
+Arquivo:
+
+ui/hud/HUD.tsx
+
+Adicionar:
+
+<ActionFeedback />
+
+Posição:
+
+overlay (topo ou centro)
+
+⸻
+
+🧪 Resultado esperado
+
+Sem ouro:
+
+* Não constrói
+* Evento dispara
+* UI mostra erro
+
+Com ouro:
+
+* Build funciona
+* ResourceManager desconta
+* Sem erro
+
+⸻
+
+🧱 Regras
+
+* BuildManager NÃO mexe na UI
+* BuildManager NÃO altera gold
+* ResourceManager continua responsável
+* UI não conhece EventBus
+* Comunicação via GameBridge
+
+⸻
+
+✅ Checklist
+
+* Evento buildFailed funcionando
+* Build bloqueado corretamente
+* Feedback aparecendo
+* Arquitetura mantida
