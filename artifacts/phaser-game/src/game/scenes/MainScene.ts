@@ -2,11 +2,13 @@ import Phaser from "phaser";
 import { GridRenderer } from "../systems/map/GridRenderer";
 import { MapData } from "../systems/map/MapData";
 import { TileRenderer } from "../systems/map/TileRenderer";
+import { SelectionManager } from "../systems/selection/SelectionManager";
 import { SelectionRenderer } from "../systems/render/SelectionRenderer";
 import { MapInputHandler } from "../systems/input/MapInputHandler";
 
 export class MainScene extends Phaser.Scene {
   private mapData!: MapData;
+  private selectionRenderer!: SelectionRenderer;
 
   constructor() {
     super({ key: "MainScene" });
@@ -21,8 +23,13 @@ export class MainScene extends Phaser.Scene {
     const gridRenderer = new GridRenderer(this);
     gridRenderer.draw();
 
-    const selectionRenderer = new SelectionRenderer(this);
+    const selectionManager = new SelectionManager();
+    this.selectionRenderer = new SelectionRenderer(this, selectionManager);
 
-    new MapInputHandler(this, this.mapData, selectionRenderer);
+    new MapInputHandler(this, this.mapData, selectionManager);
+  }
+
+  update() {
+    this.selectionRenderer.update();
   }
 }
