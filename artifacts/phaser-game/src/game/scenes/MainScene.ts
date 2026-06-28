@@ -7,6 +7,7 @@ import { TileRenderer } from "../systems/map/TileRenderer";
 import { SelectionManager } from "../systems/selection/SelectionManager";
 import { SelectionRenderer } from "../systems/render/SelectionRenderer";
 import { MapInputHandler } from "../systems/input/MapInputHandler";
+import { setGameBridge, setMapData } from "../core/GameRegistry";
 
 export class MainScene extends Phaser.Scene {
   private mapData!: MapData;
@@ -18,9 +19,11 @@ export class MainScene extends Phaser.Scene {
 
   create() {
     const eventBus = new EventBus();
-    new GameBridge(eventBus);
+    const gameBridge = new GameBridge(eventBus);
+    setGameBridge(gameBridge);
 
     this.mapData = new MapData();
+    setMapData(this.mapData);
 
     const tileRenderer = new TileRenderer(this, this.mapData);
     tileRenderer.draw();
