@@ -11,5 +11,6 @@ export class BootScene extends Phaser.Scene {
 
   create() {
     console.log("Jogo iniciado");
+    this.scene.start("MainScene");
   }
 }

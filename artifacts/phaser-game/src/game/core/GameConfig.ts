@@ -1,5 +1,6 @@
 import Phaser from "phaser";
 import { BootScene } from "../scenes/BootScene";
+import { MainScene } from "../scenes/MainScene";
 
 export function getGameConfig(containerId: string): Phaser.Types.Core.GameConfig {
   return {
@@ -8,6 +9,6 @@ export function getGameConfig(containerId: string): Phaser.Types.Core.GameConfig
     height: 600,
     parent: containerId,
     backgroundColor: "#1a1a1a",
-    scene: [BootScene],
+    scene: [BootScene, MainScene],
   };
 }
