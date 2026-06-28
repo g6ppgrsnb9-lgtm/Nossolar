@@ -36,7 +36,7 @@ export class MainScene extends Phaser.Scene {
     this.selectionRenderer = new SelectionRenderer(this, selectionManager);
 
     new MapInputHandler(this, this.mapData, selectionManager);
-    new BuildManager(this.mapData, eventBus);
+    new BuildManager(this.mapData, eventBus, gameBridge);
   }
 
   update() {

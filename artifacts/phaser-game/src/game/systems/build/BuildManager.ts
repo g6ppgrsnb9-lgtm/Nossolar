@@ -1,23 +1,40 @@
 import { MapData } from "../map/MapData";
 import { EventBus } from "../../core/EventBus";
+import { GameBridge } from "../../core/GameBridge";
 import { TileSelectedEvent } from "../../../shared/types/EventTypes";
+import { TileType } from "../../../shared/types/MapTypes";
+
+type ModeAction = {
+  requiredType: TileType;
+  resultType: TileType;
+};
+
+const MODE_ACTIONS: Partial<Record<string, ModeAction>> = {
+  build: { requiredType: "grass", resultType: "building" },
+  demolish: { requiredType: "building", resultType: "grass" },
+};
 
 export class BuildManager {
   private mapData: MapData;
   private eventBus: EventBus;
+  private gameBridge: GameBridge;
 
-  constructor(mapData: MapData, eventBus: EventBus) {
+  constructor(mapData: MapData, eventBus: EventBus, gameBridge: GameBridge) {
     this.mapData = mapData;
     this.eventBus = eventBus;
+    this.gameBridge = gameBridge;
 
     this.eventBus.on("tileSelected", (data: TileSelectedEvent) => {
+      const mode = this.gameBridge.getMode();
+      const action = MODE_ACTIONS[mode];
+      if (!action) return;
+
       const tile = this.mapData.getTile(data.x, data.y);
       if (!tile) return;
+      if (tile.type !== action.requiredType) return;
 
-      if (tile.type === "grass") {
-        this.mapData.setTileType(data.x, data.y, "building");
-        this.eventBus.emit("tileUpdated", { x: data.x, y: data.y, type: "building" });
-      }
+      this.mapData.setTileType(data.x, data.y, action.resultType);
+      this.eventBus.emit("tileUpdated", { x: data.x, y: data.y, type: action.resultType });
     });
   }
 }
