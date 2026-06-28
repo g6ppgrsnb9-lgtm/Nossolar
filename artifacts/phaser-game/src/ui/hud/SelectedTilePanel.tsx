@@ -11,21 +11,20 @@ export function SelectedTilePanel() {
   const [tileInfo, setTileInfo] = useState<TileInfo>(null);
 
   useEffect(() => {
-    const interval = setInterval(() => {
-      const bridge = getGameBridge();
-      const mapData = getMapData();
-      if (!bridge || !mapData) return;
+    const bridge = getGameBridge();
+    if (!bridge) return;
 
-      const selected = bridge.getSelectedTile();
-      if (!selected) return;
+    const unsubscribe = bridge.onSelectedTileChange((selected) => {
+      const mapData = getMapData();
+      if (!mapData) return;
 
       const tile = mapData.getTile(selected.x, selected.y);
       if (!tile) return;
 
       setTileInfo({ x: tile.x, y: tile.y, type: tile.type });
-    }, 100);
+    });
 
-    return () => clearInterval(interval);
+    return () => unsubscribe();
   }, []);
 
   if (!tileInfo) return null;
