@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { Game } from "../game/core/Game";
 import { SelectedTilePanel } from "../ui/hud/SelectedTilePanel";
+import { ModeSelector } from "../ui/hud/ModeSelector";
 
 function App() {
   useEffect(() => {
@@ -17,6 +18,7 @@ function App() {
         style={{ width: "100%", height: "100%", margin: 0, padding: 0 }}
       />
       <SelectedTilePanel />
+      <ModeSelector />
     </div>
   );
 }
