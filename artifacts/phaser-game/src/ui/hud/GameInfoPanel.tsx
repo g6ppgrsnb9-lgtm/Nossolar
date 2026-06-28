@@ -8,15 +8,22 @@ export function GameInfoPanel() {
     return bridge ? bridge.getMode() : "build";
   });
 
+  const [gold, setGold] = useState<number>(() => {
+    const bridge = getGameBridge();
+    return bridge ? bridge.getGold() : 100;
+  });
+
   useEffect(() => {
     const bridge = getGameBridge();
     if (!bridge) return;
 
-    const unsubscribe = bridge.onModeChange((mode) => {
-      setCurrentMode(mode);
-    });
+    const unsubMode = bridge.onModeChange((mode) => setCurrentMode(mode));
+    const unsubGold = bridge.onGoldChange((g) => setGold(g));
 
-    return () => unsubscribe();
+    return () => {
+      unsubMode();
+      unsubGold();
+    };
   }, []);
 
   return (
@@ -35,9 +42,11 @@ export function GameInfoPanel() {
         borderRadius: 4,
         pointerEvents: "none",
         letterSpacing: 1,
+        lineHeight: 1.7,
       }}
     >
-      Mode: {currentMode.toUpperCase()}
+      <div>Mode: {currentMode.toUpperCase()}</div>
+      <div>Gold: {gold}</div>
     </div>
   );
 }

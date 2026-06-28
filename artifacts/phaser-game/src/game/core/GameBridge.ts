@@ -4,6 +4,7 @@ import { GameMode } from "../../shared/types/GameMode";
 
 type TileCallback = (tile: { x: number; y: number }) => void;
 type ModeCallback = (mode: GameMode) => void;
+type GoldCallback = (gold: number) => void;
 
 export class GameBridge {
   private selectedTile: { x: number; y: number } | null = null;
@@ -11,6 +12,9 @@ export class GameBridge {
 
   private currentMode: GameMode = "build";
   private modeListeners: ModeCallback[] = [];
+
+  private currentGold: number = 100;
+  private goldListeners: GoldCallback[] = [];
 
   constructor(eventBus: EventBus) {
     eventBus.on("tileSelected", (data: TileSelectedEvent) => {
@@ -49,6 +53,24 @@ export class GameBridge {
     this.modeListeners.push(callback);
     return () => {
       this.modeListeners = this.modeListeners.filter((cb) => cb !== callback);
+    };
+  }
+
+  getGold(): number {
+    return this.currentGold;
+  }
+
+  setGold(gold: number) {
+    this.currentGold = gold;
+    for (const cb of this.goldListeners) {
+      cb(gold);
+    }
+  }
+
+  onGoldChange(callback: GoldCallback): () => void {
+    this.goldListeners.push(callback);
+    return () => {
+      this.goldListeners = this.goldListeners.filter((cb) => cb !== callback);
     };
   }
 }

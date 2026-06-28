@@ -8,6 +8,7 @@ import { SelectionManager } from "../systems/selection/SelectionManager";
 import { SelectionRenderer } from "../systems/render/SelectionRenderer";
 import { MapInputHandler } from "../systems/input/MapInputHandler";
 import { BuildManager } from "../systems/build/BuildManager";
+import { ResourceManager } from "../systems/resource/ResourceManager";
 import { setGameBridge, setMapData } from "../core/GameRegistry";
 
 export class MainScene extends Phaser.Scene {
@@ -37,6 +38,7 @@ export class MainScene extends Phaser.Scene {
 
     new MapInputHandler(this, this.mapData, selectionManager);
     new BuildManager(this.mapData, eventBus, gameBridge);
+    new ResourceManager(eventBus, gameBridge);
   }
 
   update() {
