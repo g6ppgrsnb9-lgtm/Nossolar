@@ -1,4 +1,5 @@
 import Phaser from "phaser";
+import { EventBus } from "../core/EventBus";
 import { GridRenderer } from "../systems/map/GridRenderer";
 import { MapData } from "../systems/map/MapData";
 import { TileRenderer } from "../systems/map/TileRenderer";
@@ -15,6 +16,8 @@ export class MainScene extends Phaser.Scene {
   }
 
   create() {
+    const eventBus = new EventBus();
+
     this.mapData = new MapData();
 
     const tileRenderer = new TileRenderer(this, this.mapData);
@@ -23,7 +26,7 @@ export class MainScene extends Phaser.Scene {
     const gridRenderer = new GridRenderer(this);
     gridRenderer.draw();
 
-    const selectionManager = new SelectionManager();
+    const selectionManager = new SelectionManager(eventBus);
     this.selectionRenderer = new SelectionRenderer(this, selectionManager);
 
     new MapInputHandler(this, this.mapData, selectionManager);
