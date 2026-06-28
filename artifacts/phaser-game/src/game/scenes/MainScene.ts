@@ -1,5 +1,6 @@
 import Phaser from "phaser";
 import { EventBus } from "../core/EventBus";
+import { GameBridge } from "../core/GameBridge";
 import { GridRenderer } from "../systems/map/GridRenderer";
 import { MapData } from "../systems/map/MapData";
 import { TileRenderer } from "../systems/map/TileRenderer";
@@ -17,6 +18,7 @@ export class MainScene extends Phaser.Scene {
 
   create() {
     const eventBus = new EventBus();
+    new GameBridge(eventBus);
 
     this.mapData = new MapData();
 
