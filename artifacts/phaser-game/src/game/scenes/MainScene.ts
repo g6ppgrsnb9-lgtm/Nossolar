@@ -7,6 +7,7 @@ import { TileRenderer } from "../systems/map/TileRenderer";
 import { SelectionManager } from "../systems/selection/SelectionManager";
 import { SelectionRenderer } from "../systems/render/SelectionRenderer";
 import { MapInputHandler } from "../systems/input/MapInputHandler";
+import { BuildManager } from "../systems/build/BuildManager";
 import { setGameBridge, setMapData } from "../core/GameRegistry";
 
 export class MainScene extends Phaser.Scene {
@@ -25,7 +26,7 @@ export class MainScene extends Phaser.Scene {
     this.mapData = new MapData();
     setMapData(this.mapData);
 
-    const tileRenderer = new TileRenderer(this, this.mapData);
+    const tileRenderer = new TileRenderer(this, this.mapData, eventBus);
     tileRenderer.draw();
 
     const gridRenderer = new GridRenderer(this);
@@ -35,6 +36,7 @@ export class MainScene extends Phaser.Scene {
     this.selectionRenderer = new SelectionRenderer(this, selectionManager);
 
     new MapInputHandler(this, this.mapData, selectionManager);
+    new BuildManager(this.mapData, eventBus);
   }
 
   update() {

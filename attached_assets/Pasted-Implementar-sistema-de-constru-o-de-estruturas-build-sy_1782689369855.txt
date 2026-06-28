@@ -1,0 +1,171 @@
+Implementar sistema de construção de estruturas (build system) mantendo a arquitetura desacoplada.
+
+⸻
+
+🎯 Objetivo
+
+Permitir que o jogador clique em um tile do tipo "grass" e transforme ele em "building".
+
+⸻
+
+📦 Requisitos obrigatórios
+
+⸻
+
+1. Atualizar tipos
+
+Arquivo:
+
+shared/types/MapTypes.ts
+
+Adicionar novo tipo:
+
+* “building”
+
+⸻
+
+2. Atualizar MapData
+
+Arquivo:
+
+game/systems/map/MapData.ts
+
+⸻
+
+Adicionar método:
+
+setTileType(x: number, y: number, type: TileType)
+
+Regras:
+
+* Verificar bounds
+* Atualizar apenas o type do tile existente
+* NÃO recriar objeto inteiro (manter referência)
+
+⸻
+
+3. Criar sistema de BUILD (SEPARADO)
+
+Novo arquivo:
+
+game/systems/build/BuildManager.ts
+
+⸻
+
+Responsabilidade:
+
+* Receber:
+    * MapData
+    * EventBus
+
+⸻
+
+Função:
+
+* Escutar evento “tileSelected”
+* Quando disparar:
+    * Buscar tile no MapData
+    * Se type === “grass”:
+        → alterar para “building”
+        → emitir evento “tileUpdated” com { x, y, type }
+
+⸻
+
+🚨 IMPORTANTE:
+
+* NÃO modificar MapInputHandler
+* NÃO modificar SelectionManager
+
+⸻
+
+4. Atualizar EventTypes
+
+Arquivo:
+
+shared/types/EventTypes.ts
+
+⸻
+
+Adicionar:
+
+* “tileUpdated”
+
+⸻
+
+5. Atualizar TileRenderer
+
+Arquivo:
+
+game/systems/render/TileRenderer.ts
+
+⸻
+
+Adicionar:
+
+* Listener no EventBus para “tileUpdated”
+
+Quando receber:
+
+* Redesenhar apenas o tile afetado (ou redesenhar tudo, se mais simples por enquanto)
+
+⸻
+
+Adicionar cor nova:
+
+* building → cinza (ex: 0x777777)
+
+⸻
+
+🚨 NÃO mudar responsabilidade do renderer:
+
+* Ele só desenha
+
+⸻
+
+6. Atualizar MainScene
+
+Ordem correta:
+
+EventBus
+GameBridge
+MapData
+TileRenderer
+GridRenderer
+SelectionManager
+SelectionRenderer
+MapInputHandler
+BuildManager ✅ (novo)
+
+⸻
+
+7. Fluxo final esperado
+
+Clique:
+
+Input
+→ SelectionManager
+→ EventBus (“tileSelected”)
+→ BuildManager
+→ MapData (update)
+→ EventBus (“tileUpdated”)
+→ TileRenderer redesenha
+→ GameBridge → React
+
+⸻
+
+🔥 Resultado esperado
+
+* Clicou em grass → vira building
+* Tile muda de cor imediatamente
+* UI continua funcionando
+* Nenhum sistema acoplado diretamente
+
+⸻
+
+🚫 Regras
+
+* NÃO alterar MapInputHandler
+* NÃO acessar renderer dentro do BuildManager
+* NÃO quebrar EventBus
+* NÃO usar polling
+* NÃO acoplar lógica + render

@@ -27,4 +27,9 @@ export class MapData {
     }
     return this.grid[y][x];
   }
+
+  setTileType(x: number, y: number, type: TileType) {
+    if (x < 0 || x >= this.width || y < 0 || y >= this.height) return;
+    this.grid[y][x].type = type;
+  }
 }

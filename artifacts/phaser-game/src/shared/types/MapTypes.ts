@@ -1,4 +1,4 @@
-export type TileType = "empty" | "grass" | "water" | "stone";
+export type TileType = "empty" | "grass" | "water" | "stone" | "building";
 
 export interface Tile {
   x: number;
