@@ -3,7 +3,7 @@ import { getGameBridge } from "../../game/core/GameRegistry";
 import { BUILDING_CONFIG } from "../../game/config/BuildingConfig";
 import { TileType } from "../../shared/types/MapTypes";
 
-const BUILDING_ENTRIES = Object.entries(BUILDING_CONFIG) as [TileType, { cost: number; production: number }][];
+const BUILDING_ENTRIES = Object.entries(BUILDING_CONFIG) as [TileType, { baseCost: number; baseProduction: number }][];
 
 const LABELS: Partial<Record<TileType, string>> = {
   house: "Casa",
@@ -69,7 +69,7 @@ export function BuildSelector() {
           >
             <div>{LABELS[type] ?? type}</div>
             <div style={{ fontWeight: "normal", fontSize: 10, opacity: 0.85 }}>
-              💰 {config.cost} · ⚡ +{config.production}/s
+              💰 {config.baseCost} · ⚡ +{config.baseProduction}/s
             </div>
           </button>
         );

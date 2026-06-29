@@ -52,7 +52,7 @@ export class HighlightManager {
     const config = BUILDING_CONFIG[type];
     if (!config) return COLOR_INVALID;
 
-    const canBuild = this.gameBridge.getGold() >= config.cost;
+    const canBuild = this.gameBridge.getGold() >= config.baseCost;
     return canBuild ? COLOR_VALID : COLOR_INVALID;
   }
 

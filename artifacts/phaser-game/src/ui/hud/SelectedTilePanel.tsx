@@ -1,6 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { getGameBridge, getMapData } from "../../game/core/GameRegistry";
-import { BUILDING_CONFIG, getUpgradeCost } from "../../game/config/BuildingConfig";
+import {
+  BUILDING_CONFIG,
+  getUpgradeCost,
+  getLevelProduction,
+  getSellValue,
+} from "../../game/config/BuildingConfig";
 import { TileType } from "../../shared/types/MapTypes";
 
 type TileInfo = {
@@ -19,14 +24,6 @@ const TILE_LABELS: Partial<Record<TileType, string>> = {
   house:    "Casa",
   mine:     "Mina",
 };
-
-function calcSellValue(cost: number, costMultiplier: number, level: number): number {
-  let total = cost;
-  for (let l = 1; l < level; l++) {
-    total += Math.floor(cost * Math.pow(costMultiplier, l));
-  }
-  return Math.floor(total * 0.5);
-}
 
 function readTile(x: number, y: number): TileInfo {
   const mapData = getMapData();
@@ -73,10 +70,11 @@ export function SelectedTilePanel() {
   const buildConfig = BUILDING_CONFIG[tileInfo.type];
   const label = TILE_LABELS[tileInfo.type] ?? tileInfo.type;
   const isBuilding = !!buildConfig;
+
   const upgradeCost = buildConfig ? getUpgradeCost(buildConfig, tileInfo.level) : null;
-  const sellValue = buildConfig
-    ? calcSellValue(buildConfig.cost, buildConfig.costMultiplier, tileInfo.level)
-    : null;
+  const currentProd = buildConfig ? getLevelProduction(buildConfig, tileInfo.level) : null;
+  const futureProd  = buildConfig ? getLevelProduction(buildConfig, tileInfo.level + 1) : null;
+  const sellVal     = buildConfig ? getSellValue(buildConfig, tileInfo.level) : null;
 
   function handleUpgrade() {
     if (!tileInfo) return;
@@ -94,41 +92,48 @@ export function SelectedTilePanel() {
         position: "absolute",
         bottom: 12,
         left: 12,
-        backgroundColor: "rgba(0, 0, 0, 0.75)",
+        backgroundColor: "rgba(0, 0, 0, 0.78)",
         color: "#ffffff",
         padding: "10px 14px",
         fontFamily: "monospace",
         fontSize: 13,
-        lineHeight: 1.7,
+        lineHeight: 1.75,
         borderRadius: 4,
-        minWidth: 170,
+        minWidth: 185,
         pointerEvents: isBuilding ? "auto" : "none",
       }}
     >
-      <div style={{ fontWeight: "bold", opacity: 0.6, fontSize: 11, pointerEvents: "none" }}>
+      <div style={{ fontWeight: "bold", opacity: 0.55, fontSize: 10, pointerEvents: "none" }}>
         TILE ({tileInfo.x}, {tileInfo.y})
       </div>
-      <div style={{ fontWeight: "bold", pointerEvents: "none" }}>
+
+      <div style={{ fontWeight: "bold", fontSize: 14, pointerEvents: "none" }}>
         {isBuilding ? `${label} — Nível ${tileInfo.level}` : `Terreno — ${label}`}
       </div>
+
       {buildConfig && (
         <>
-          <div style={{ opacity: 0.8, fontSize: 12, pointerEvents: "none" }}>
-            ⚡ +{(buildConfig.production * Math.pow(buildConfig.productionMultiplier, tileInfo.level - 1)).toFixed(1)}/s
+          <div style={{ opacity: 0.85, fontSize: 12, pointerEvents: "none" }}>
+            ⚡ Produção agora: <strong>{currentProd}/tick</strong>
           </div>
-          <div style={{ display: "flex", gap: 6, marginTop: 6 }}>
+          <div style={{ opacity: 0.65, fontSize: 11, pointerEvents: "none" }}>
+            ⬆ Após upgrade: {futureProd}/tick
+          </div>
+
+          <div style={{ display: "flex", gap: 6, marginTop: 7 }}>
             <button
               onClick={handleUpgrade}
+              title={`Upgrade — custo: ${upgradeCost} 💰`}
               style={{
                 flex: 1,
-                padding: "4px 6px",
+                padding: "5px 6px",
                 fontFamily: "monospace",
                 fontSize: 11,
                 fontWeight: "bold",
                 cursor: "pointer",
                 border: "none",
                 borderRadius: 3,
-                backgroundColor: "#c47f17",
+                backgroundColor: "#b07010",
                 color: "#fff",
               }}
             >
@@ -136,9 +141,10 @@ export function SelectedTilePanel() {
             </button>
             <button
               onClick={handleSell}
+              title={`Vender — recebe: ${sellVal} 💰`}
               style={{
                 flex: 1,
-                padding: "4px 6px",
+                padding: "5px 6px",
                 fontFamily: "monospace",
                 fontSize: 11,
                 fontWeight: "bold",
@@ -149,7 +155,7 @@ export function SelectedTilePanel() {
                 color: "#fff",
               }}
             >
-              💰 +{sellValue}
+              💰 +{sellVal}
             </button>
           </div>
         </>

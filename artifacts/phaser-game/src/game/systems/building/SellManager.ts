@@ -2,15 +2,7 @@ import { EventBus } from "../../core/EventBus";
 import { GameBridge } from "../../core/GameBridge";
 import { MapData } from "../map/MapData";
 import { SellRequestedEvent } from "../../../shared/types/EventTypes";
-import { BUILDING_CONFIG, getUpgradeCost } from "../../config/BuildingConfig";
-
-function calcTotalInvested(cost: number, costMultiplier: number, level: number): number {
-  let total = cost;
-  for (let l = 1; l < level; l++) {
-    total += Math.floor(cost * Math.pow(costMultiplier, l));
-  }
-  return total;
-}
+import { BUILDING_CONFIG, getSellValue } from "../../config/BuildingConfig";
 
 export class SellManager {
   private eventBus: EventBus;
@@ -37,12 +29,11 @@ export class SellManager {
       return;
     }
 
-    const totalInvested = calcTotalInvested(config.cost, config.costMultiplier, tile.level);
-    const sellValue = Math.floor(totalInvested * 0.5);
+    const refund = getSellValue(config, tile.level);
 
     this.mapData.setTileType(x, y, "grass");
-    this.gameBridge.setGold(this.gameBridge.getGold() + sellValue);
+    this.gameBridge.setGold(this.gameBridge.getGold() + refund);
 
-    this.eventBus.emit("buildingSold", { x, y, gold: sellValue });
+    this.eventBus.emit("buildingSold", { x, y, gold: refund });
   }
 }

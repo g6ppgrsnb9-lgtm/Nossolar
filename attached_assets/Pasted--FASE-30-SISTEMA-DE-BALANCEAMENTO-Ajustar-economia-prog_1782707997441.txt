@@ -1,0 +1,137 @@
+🧩 FASE 30 — SISTEMA DE BALANCEAMENTO
+
+Ajustar economia, progressão e scaling do jogo para criar crescimento controlado.
+
+━━━━━━━━━━━━━━━━━━━
+🎯 OBJETIVO
+
+- Evitar crescimento quebrado de gold
+- Criar progressão suave e contínua
+- Balancear custo vs produção
+- Preparar base para late game
+
+━━━━━━━━━━━━━━━━━━━
+📌 REGRAS
+
+- Custos escalam por nível
+- Produção escala por nível
+- Cada tipo de building tem curva própria
+- Nada hardcoded fora de config
+
+━━━━━━━━━━━━━━━━━━━
+⚙️ CONFIG CENTRAL
+
+Editar:
+game/config/BuildingConfig.ts
+
+Adicionar estrutura:
+
+type BuildingConfigType = {
+  baseCost: number;
+  baseProduction: number;
+  costMultiplier: number;
+  productionMultiplier: number;
+};
+
+export const BuildingConfig = {
+  house: {
+    baseCost: 10,
+    baseProduction: 1,
+    costMultiplier: 1.5,
+    productionMultiplier: 1.2
+  },
+  mine: {
+    baseCost: 20,
+    baseProduction: 3,
+    costMultiplier: 1.6,
+    productionMultiplier: 1.25
+  }
+};
+
+━━━━━━━━━━━━━━━━━━━
+🧠 FORMULAS
+
+Custo do upgrade:
+
+cost = baseCost * (costMultiplier ^ level)
+
+Produção:
+
+production = baseProduction * (productionMultiplier ^ level)
+
+Sempre usar Math.floor()
+
+━━━━━━━━━━━━━━━━━━━
+🏗️ BUILD / UPGRADE
+
+Atualizar:
+
+- BuildManager → usar baseCost
+- UpgradeManager → usar fórmula de scaling
+
+No upgrade:
+
+- calcular custo baseado no level atual
+- atualizar totalInvested corretamente
+- atualizar level
+
+━━━━━━━━━━━━━━━━━━━
+⛏️ RESOURCE MANAGER
+
+Atualizar produção por tick:
+
+- ler level do building
+- calcular produção via fórmula
+- somar ao gold
+
+━━━━━━━━━━━━━━━━━━━
+📊 UI
+
+SelectedTilePanel:
+
+Mostrar:
+
+- Level atual
+- Próximo custo
+- Produção atual
+- Produção futura
+
+━━━━━━━━━━━━━━━━━━━
+📣 FEEDBACK
+
+ActionFeedback:
+
+- "Upgrade custa X"
+- "Produzindo +Y por tick"
+
+━━━━━━━━━━━━━━━━━━━
+💾 SAVE
+
+Garantir:
+
+- level salvo
+- totalInvested salvo
+- compatível com load existente
+
+━━━━━━━━━━━━━━━━━━━
+✅ CRITÉRIOS DE ACEITAÇÃO
+
+✔ Custo aumenta a cada upgrade  
+✔ Produção aumenta corretamente  
+✔ Valores batem com fórmula  
+✔ UI reflete valores reais  
+✔ Nenhum valor hardcoded fora de config  
+✔ Sistema continua desacoplado  
+✔ Save/Load mantém progressão  
+
+━━━━━━━━━━━━━━━━━━━
+🔥 RESULTADO
+
+Agora o jogo tem:
+
+- Progressão real
+- Curva de dificuldade
+- Base para idle game
+
+👉 Próxima fase:
+FASE 31 — SISTEMA DE MULTIPLICADORES (boosts, bônus globais)

@@ -45,7 +45,7 @@ export class BuildManager {
           : action.resultType;
 
       const buildConfig = BUILDING_CONFIG[resultType];
-      const cost = buildConfig?.cost ?? 0;
+      const cost = buildConfig?.baseCost ?? 0;
 
       if (cost > 0) {
         const gold = this.gameBridge.getGold();

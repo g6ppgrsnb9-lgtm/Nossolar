@@ -70,7 +70,7 @@ export class PreviewManager {
     }
 
     const gold = this.gameBridge.getGold();
-    const canBuild = gold >= config.cost;
+    const canBuild = gold >= config.baseCost;
 
     if (
       this.visible &&

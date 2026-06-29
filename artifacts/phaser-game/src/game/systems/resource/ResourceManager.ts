@@ -21,7 +21,7 @@ export class ResourceManager {
     this.eventBus.on("tileUpdated", (data: TileUpdatedEvent) => {
       const buildConfig = BUILDING_CONFIG[data.type];
       if (buildConfig) {
-        this.gameBridge.setGold(this.gameBridge.getGold() - buildConfig.cost);
+        this.gameBridge.setGold(this.gameBridge.getGold() - buildConfig.baseCost);
         return;
       }
       const delta = GOLD_ON_PLACE[data.type];
