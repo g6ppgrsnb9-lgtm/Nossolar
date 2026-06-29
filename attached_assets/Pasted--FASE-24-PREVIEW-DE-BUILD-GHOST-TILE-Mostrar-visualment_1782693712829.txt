@@ -1,0 +1,238 @@
+🧩 FASE 24 — PREVIEW DE BUILD (GHOST TILE)
+
+Mostrar visualmente o que será construído antes do clique (hover preview).
+
+⸻
+
+🎯 Objetivo
+
+* Dar feedback visual antes da ação
+* Melhorar precisão do jogador
+* Deixar o jogo com sensação profissional
+
+⸻
+
+📦 Requisitos obrigatórios
+
+⸻
+
+1. Criar sistema de hover
+
+Arquivo novo:
+
+game/systems/hover/HoverSystem.ts
+
+⸻
+
+Responsabilidade:
+
+* Detectar tile sob o mouse
+* Emitir evento de hover
+
+⸻
+
+Evento:
+
+“tileHovered”
+
+Payload:
+
+{
+x: number,
+y: number
+}
+
+⸻
+
+Implementação:
+
+* Usar input do Phaser (pointermove)
+* Converter posição do mouse → tile (grid)
+
+⸻
+
+Emitir:
+
+eventBus.emit(“tileHovered”, { x, y })
+
+⸻
+
+2. Criar PreviewManager
+
+Arquivo novo:
+
+game/systems/preview/PreviewManager.ts
+
+⸻
+
+Responsabilidade:
+
+* Controlar preview visual (ghost)
+
+⸻
+
+Dependências:
+
+* EventBus
+* GameBridge
+* Scene (para render)
+
+⸻
+
+Comportamento:
+
+1. Escutar “tileHovered”
+2. Obter modo atual:
+
+const mode = gameBridge.getMode()
+
+⸻
+
+3. Regra:
+
+SE mode !== “build”:
+
+* esconder preview
+* return
+
+⸻
+
+4. Obter tipo atual:
+
+const type = gameBridge.getBuildType()
+
+⸻
+
+5. Renderizar preview:
+
+* sprite semi-transparente
+* posição no tile
+* textura baseada no tipo
+
+⸻
+
+Exemplo:
+
+house → sprite verde transparente
+mine → sprite marrom transparente
+
+⸻
+
+6. Atualizar posição:
+
+* mover preview conforme mouse
+
+⸻
+
+7. Ocultar preview:
+
+* se sair do grid
+* se modo mudar
+* se clicar
+
+⸻
+
+3. Controle de estado
+
+PreviewManager deve manter:
+
+* currentPreviewSprite
+* lastTile (para evitar recriação desnecessária)
+
+⸻
+
+Otimização:
+
+SE tile não mudou → não recriar
+
+⸻
+
+4. Integração na MainScene
+
+Arquivo:
+
+game/scenes/MainScene.ts
+
+⸻
+
+Adicionar:
+
+* HoverSystem
+* PreviewManager
+
+⸻
+
+Ordem:
+
+* depois do input
+* antes do render final
+
+⸻
+
+5. Visual
+
+Preview deve:
+
+* alpha ~0.5
+* não interferir com clique
+* não alterar dados do mapa
+
+⸻
+
+IMPORTANTE:
+
+* preview é só visual
+* NÃO altera MapData
+* NÃO emite tileUpdated
+
+⸻
+
+6. Limpeza
+
+Ao destruir cena:
+
+* remover listeners
+* destruir sprite
+
+⸻
+
+🧪 Resultado esperado
+
+Mover mouse no mapa:
+
+* aparece preview do building
+
+Trocar tipo:
+
+* preview muda instantaneamente
+
+Trocar modo:
+
+* preview some
+
+Clicar:
+
+* constrói normalmente
+* preview continua ativo depois
+
+⸻
+
+🧱 Regras de arquitetura
+
+* PreviewManager não altera estado do jogo
+* HoverSystem só emite evento
+* UI não participa
+* GameBridge define contexto
+
+⸻
+
+✅ Checklist
+
+* Evento “tileHovered” funcionando
+* Preview aparece corretamente
+* Tipo dinâmico funcionando
+* Some fora do modo build
+* Sem recriação desnecessária
+* Sem impacto na lógica
+
+⸻

@@ -11,12 +11,15 @@ import { BuildManager } from "../systems/build/BuildManager";
 import { ResourceManager } from "../systems/resource/ResourceManager";
 import { TimeSystem } from "../systems/time/TimeSystem";
 import { SaveSystem } from "../systems/save/SaveSystem";
+import { HoverSystem } from "../systems/hover/HoverSystem";
+import { PreviewManager } from "../systems/preview/PreviewManager";
 import { setGameBridge, setMapData } from "../core/GameRegistry";
 
 export class MainScene extends Phaser.Scene {
   private mapData!: MapData;
   private selectionRenderer!: SelectionRenderer;
   private eventBus!: EventBus;
+  private previewManager!: PreviewManager;
 
   constructor() {
     super({ key: "MainScene" });
@@ -45,6 +48,9 @@ export class MainScene extends Phaser.Scene {
     new TimeSystem(this, this.eventBus);
     new SaveSystem(this.eventBus, gameBridge, this.mapData);
 
+    new HoverSystem(this, this.eventBus, this.mapData.width, this.mapData.height);
+    this.previewManager = new PreviewManager(this, this.eventBus, gameBridge);
+
     this.input.keyboard!.on("keydown-S", () => {
       this.eventBus.emit("saveGame", { timestamp: Date.now() });
     });
@@ -56,5 +62,9 @@ export class MainScene extends Phaser.Scene {
 
   update() {
     this.selectionRenderer.update();
+  }
+
+  shutdown() {
+    this.previewManager?.destroy();
   }
 }
