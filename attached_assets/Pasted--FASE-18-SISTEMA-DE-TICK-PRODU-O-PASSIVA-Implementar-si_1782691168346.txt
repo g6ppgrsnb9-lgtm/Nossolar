@@ -1,0 +1,163 @@
+🧩 FASE 18 — SISTEMA DE TICK + PRODUÇÃO PASSIVA
+
+Implementar sistema de tempo centralizado e geração automática de recursos por buildings.
+
+⸻
+
+🎯 Objetivo
+
+* Criar um Game Loop de tempo (tick)
+* Permitir sistemas reagirem ao tempo
+* Fazer buildings gerarem gold automaticamente
+
+⸻
+
+📦 Requisitos obrigatórios
+
+⸻
+
+1. Criar evento de tempo
+
+Arquivo:
+
+shared/types/EventTypes.ts
+
+Adicionar:
+
+“gameTick”
+
+Payload:
+
+{
+delta: number
+time: number
+}
+
+⸻
+
+2. Criar TimeSystem
+
+Arquivo novo:
+
+game/systems/time/TimeSystem.ts
+
+Responsabilidade:
+
+* Emitir “gameTick” continuamente
+
+Implementação:
+
+* Usar scene.time.addEvent (Phaser)
+* Intervalo: 1000ms (1 segundo)
+
+A cada execução:
+
+eventBus.emit(“gameTick”, {
+delta: 1000,
+time: currentTime
+})
+
+⸻
+
+IMPORTANTE:
+
+* NÃO usar setInterval fora do Phaser
+* Sistema deve ser desacoplado
+
+⸻
+
+3. Registrar no MainScene
+
+Arquivo:
+
+game/scenes/MainScene.ts
+
+* Instanciar TimeSystem
+* Passar EventBus
+
+Garantir ordem correta de inicialização
+
+⸻
+
+4. Atualizar ResourceManager
+
+Arquivo:
+
+game/systems/resource/ResourceManager.ts
+
+⸻
+
+Adicionar escuta:
+
+“gameTick”
+
+⸻
+
+Lógica:
+
+A cada tick:
+
+1. Percorrer mapa
+2. Contar tiles do tipo “building”
+3. Para cada building → +1 gold
+
+⸻
+
+Exemplo:
+
+Se existem 3 buildings:
+
++3 gold por segundo
+
+⸻
+
+Atualização:
+
+* Usar gameBridge.setGold()
+
+⸻
+
+IMPORTANTE:
+
+* NÃO acessar UI
+* NÃO acessar BuildManager
+* Apenas reagir ao evento
+
+⸻
+
+5. Balanceamento inicial
+
+Valores:
+
+* Produção: 1 gold por building
+* Intervalo: 1 segundo
+
+(ajustável futuramente)
+
+⸻
+
+🧪 Resultado esperado
+
+* Jogador constrói buildings
+* Gold começa a subir automaticamente
+* Quanto mais buildings → mais rápido cresce
+
+⸻
+
+🧱 Regras de arquitetura
+
+* TimeSystem é fonte única de tempo
+* Nenhum outro sistema usa setInterval
+* Comunicação via EventBus
+* ResourceManager continua dono da economia
+
+⸻
+
+✅ Checklist
+
+* Evento “gameTick” funcionando
+* TimeSystem emitindo corretamente
+* ResourceManager reagindo ao tempo
+* Gold aumentando automaticamente
+* Sem acoplamento indevido
+* Arquitetura mantida

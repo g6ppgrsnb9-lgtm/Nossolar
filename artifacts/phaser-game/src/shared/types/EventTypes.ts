@@ -15,10 +15,16 @@ export type BuildFailedEvent = {
   currentGold: number;
 };
 
+export type GameTickEvent = {
+  delta: number;
+  time: number;
+};
+
 export type GameEventMap = {
   tileSelected: TileSelectedEvent;
   tileUpdated: TileUpdatedEvent;
   buildFailed: BuildFailedEvent;
+  gameTick: GameTickEvent;
 };
 
 export type GameEventName = keyof GameEventMap;
