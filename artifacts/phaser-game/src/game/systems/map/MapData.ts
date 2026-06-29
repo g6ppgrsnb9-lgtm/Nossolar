@@ -32,4 +32,8 @@ export class MapData {
     if (x < 0 || x >= this.width || y < 0 || y >= this.height) return;
     this.grid[y][x].type = type;
   }
+
+  getGrid(): TileType[][] {
+    return this.grid.map((row) => row.map((tile) => tile.type));
+  }
 }

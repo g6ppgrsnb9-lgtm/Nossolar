@@ -1,0 +1,214 @@
+🧩 FASE 19 — SAVE / LOAD (PERSISTÊNCIA LOCAL)
+
+Implementar sistema de salvar e carregar estado do jogo usando localStorage.
+
+⸻
+
+🎯 Objetivo
+
+* Permitir salvar o jogo manualmente
+* Restaurar mapa e recursos
+* Manter arquitetura desacoplada
+
+⸻
+
+📦 Requisitos obrigatórios
+
+⸻
+
+1. Criar eventos
+
+Arquivo:
+
+shared/types/EventTypes.ts
+
+Adicionar:
+
+“saveGame”
+“loadGame”
+
+Payload:
+
+saveGame:
+
+{
+timestamp: number
+}
+
+loadGame:
+
+{
+timestamp: number
+}
+
+⸻
+
+2. Criar SaveSystem
+
+Arquivo novo:
+
+game/systems/save/SaveSystem.ts
+
+⸻
+
+Responsabilidade:
+
+* Centralizar lógica de salvar/carregar
+* Escutar eventos do EventBus
+
+⸻
+
+Implementação:
+
+Escutar:
+
+“saveGame”
+“loadGame”
+
+⸻
+
+3. Estrutura do save
+
+Salvar no localStorage:
+
+key:
+
+“game_save”
+
+⸻
+
+Formato:
+
+{
+gold: number,
+tiles: TileType[][],
+timestamp: number
+}
+
+⸻
+
+4. Salvar jogo
+
+Ao receber “saveGame”:
+
+1. Obter gold:
+
+gameBridge.getGold()
+
+2. Obter mapa:
+
+mapData.getGrid()
+
+3. Salvar:
+
+localStorage.setItem(“game_save”, JSON.stringify(data))
+
+⸻
+
+5. Carregar jogo
+
+Ao receber “loadGame”:
+
+1. Ler localStorage
+2. Fazer parse
+
+⸻
+
+Restaurar:
+
+1. Atualizar gold:
+
+gameBridge.setGold(saved.gold)
+
+2. Atualizar mapa:
+
+Percorrer grid salvo e emitir:
+
+eventBus.emit(“tileUpdated”, {
+x,
+y,
+type
+})
+
+⸻
+
+IMPORTANTE:
+
+* NÃO modificar MapData diretamente
+* Usar eventos para reconstruir estado visual
+
+⸻
+
+6. Input de teclado
+
+Arquivo:
+
+game/scenes/MainScene.ts
+
+⸻
+
+Adicionar:
+
+Tecla S:
+
+eventBus.emit(“saveGame”, { timestamp: Date.now() })
+
+Tecla L:
+
+eventBus.emit(“loadGame”, { timestamp: Date.now() })
+
+⸻
+
+7. Registrar SaveSystem
+
+No MainScene:
+
+* Instanciar SaveSystem
+* Passar:
+
+eventBus
+gameBridge
+mapData
+
+⸻
+
+🧪 Resultado esperado
+
+Pressionar S:
+
+* Estado salvo no localStorage
+
+Pressionar L:
+
+* Mapa restaurado
+* Gold restaurado
+* UI atualiza automaticamente
+
+⸻
+
+🧱 Regras de arquitetura
+
+* SaveSystem é o único responsável por persistência
+* Nenhum outro sistema usa localStorage
+* Comunicação via EventBus
+* UI não conhece SaveSystem
+* MapData não é alterado diretamente
+
+⸻
+
+⚠️ Cuidados
+
+* Validar se existe save antes de carregar
+* Evitar crash com JSON inválido
+
+⸻
+
+✅ Checklist
+
+* Evento saveGame funcionando
+* Evento loadGame funcionando
+* SaveSystem criado
+* Dados persistindo corretamente
+* Load reconstruindo mapa
+* UI atualizando corretamente
+* Arquitetura mantida

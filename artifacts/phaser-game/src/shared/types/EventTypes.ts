@@ -20,11 +20,16 @@ export type GameTickEvent = {
   time: number;
 };
 
+export type SaveGameEvent = { timestamp: number };
+export type LoadGameEvent = { timestamp: number };
+
 export type GameEventMap = {
   tileSelected: TileSelectedEvent;
   tileUpdated: TileUpdatedEvent;
   buildFailed: BuildFailedEvent;
   gameTick: GameTickEvent;
+  saveGame: SaveGameEvent;
+  loadGame: LoadGameEvent;
 };
 
 export type GameEventName = keyof GameEventMap;
