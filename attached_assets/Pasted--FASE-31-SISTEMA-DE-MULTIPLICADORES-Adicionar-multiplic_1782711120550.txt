@@ -1,0 +1,141 @@
+🧩 FASE 31 — SISTEMA DE MULTIPLICADORES
+
+Adicionar multiplicadores globais e locais para modificar produção e economia.
+
+━━━━━━━━━━━━━━━━━━━
+🎯 OBJETIVO
+
+- Criar sensação de progresso mais rápido
+- Permitir buffs e bônus estratégicos
+- Preparar sistema para upgrades avançados
+- Base para eventos e power-ups
+
+━━━━━━━━━━━━━━━━━━━
+📌 REGRAS
+
+- Multiplicadores afetam produção final
+- Podem ser globais ou por building
+- Devem ser centralizados (nada hardcoded)
+- Stack multiplicativo (não somar)
+
+━━━━━━━━━━━━━━━━━━━
+⚙️ MULTIPLIER CONFIG
+
+Criar:
+game/config/MultiplierConfig.ts
+
+export const MultiplierConfig = {
+  global: 1,
+  byBuilding: {
+    house: 1,
+    mine: 1
+  }
+};
+
+━━━━━━━━━━━━━━━━━━━
+🧠 GAME STATE
+
+GameBridge deve armazenar:
+
+- globalMultiplier
+
+Adicionar:
+
+getMultiplier()
+setMultiplier(value)
+
+━━━━━━━━━━━━━━━━━━━
+🏗️ MULTIPLIER MANAGER
+
+Criar:
+game/systems/economy/MultiplierManager.ts
+
+Responsabilidades:
+
+- Escutar eventos:
+  "multiplierChanged"
+- Atualizar GameBridge
+- Emitir atualização
+
+━━━━━━━━━━━━━━━━━━━
+📡 EVENTOS
+
+- "multiplierChanged"
+- "multiplierApplied"
+
+━━━━━━━━━━━━━━━━━━━
+⛏️ RESOURCE MANAGER
+
+Atualizar cálculo:
+
+ANTES:
+production = base * scaling
+
+DEPOIS:
+production = base * scaling * globalMultiplier * buildingMultiplier
+
+━━━━━━━━━━━━━━━━━━━
+🧩 GAMEBRIDGE
+
+Adicionar:
+
+setGlobalMultiplier(value) {
+  this.globalMultiplier = value;
+  this.eventBus.emit("multiplierChanged", value);
+}
+
+getGlobalMultiplier() {
+  return this.globalMultiplier;
+}
+
+━━━━━━━━━━━━━━━━━━━
+📊 UI
+
+HUD:
+
+Mostrar:
+
+"Multiplier: x1.0"
+
+Atualizar em tempo real
+
+━━━━━━━━━━━━━━━━━━━
+📣 FEEDBACK
+
+ActionFeedback:
+
+- "Multiplicador aumentado xX"
+- "Boost ativado"
+
+━━━━━━━━━━━━━━━━━━━
+💾 SAVE SYSTEM
+
+Salvar:
+
+- globalMultiplier
+
+Carregar:
+
+- restaurar multiplicador
+
+━━━━━━━━━━━━━━━━━━━
+✅ CRITÉRIOS DE ACEITAÇÃO
+
+✔ Produção aumenta com multiplicador  
+✔ UI mostra valor atualizado  
+✔ Eventos funcionam corretamente  
+✔ Nenhum cálculo duplicado  
+✔ Sistema desacoplado  
+✔ Save/Load preserva valor  
+
+━━━━━━━━━━━━━━━━━━━
+🔥 RESULTADO
+
+Agora o jogo tem:
+
+- Sistema de buffs
+- Base para power-ups
+- Crescimento exponencial controlado
+
+👉 Próxima fase:
+FASE 32 — SISTEMA DE EVENTOS TEMPORÁRIOS (boost por tempo)
