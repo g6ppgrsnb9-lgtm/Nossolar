@@ -12,6 +12,8 @@ type GameLoadedCallback = (data: GameLoadedEvent) => void;
 type BuildTypeCallback = (type: TileType) => void;
 
 export class GameBridge {
+  private eventBus: EventBus;
+
   private selectedTile: { x: number; y: number } | null = null;
   private tileListeners: TileCallback[] = [];
 
@@ -29,6 +31,8 @@ export class GameBridge {
   private buildTypeListeners: BuildTypeCallback[] = [];
 
   constructor(eventBus: EventBus) {
+    this.eventBus = eventBus;
+
     eventBus.on("tileSelected", (data: TileSelectedEvent) => {
       this.selectedTile = { x: data.x, y: data.y };
       for (const cb of this.tileListeners) cb(this.selectedTile);
@@ -107,5 +111,9 @@ export class GameBridge {
   onBuildTypeChanged(callback: BuildTypeCallback): () => void {
     this.buildTypeListeners.push(callback);
     return () => { this.buildTypeListeners = this.buildTypeListeners.filter((cb) => cb !== callback); };
+  }
+
+  requestUpgrade(x: number, y: number) {
+    this.eventBus.emit("upgradeRequested", { x, y });
   }
 }

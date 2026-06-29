@@ -2,7 +2,7 @@ import { EventBus } from "../../core/EventBus";
 import { GameBridge } from "../../core/GameBridge";
 import { MapData } from "../map/MapData";
 import { TileUpdatedEvent } from "../../../shared/types/EventTypes";
-import { BUILDING_CONFIG } from "../../config/BuildingConfig";
+import { BUILDING_CONFIG, getLevelProduction } from "../../config/BuildingConfig";
 
 const GOLD_ON_PLACE: Partial<Record<string, number>> = {
   grass: +5,
@@ -37,7 +37,7 @@ export class ResourceManager {
           const tile = this.mapData.getTile(x, y);
           if (!tile) continue;
           const config = BUILDING_CONFIG[tile.type];
-          if (config) totalProduction += config.production;
+          if (config) totalProduction += getLevelProduction(config, tile.level);
         }
       }
       if (totalProduction === 0) return;

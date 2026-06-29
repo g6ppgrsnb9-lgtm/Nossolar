@@ -1,0 +1,326 @@
+🧩 FASE 28 — SISTEMA DE UPGRADE DE BUILDINGS
+
+Permitir evoluir buildings selecionados, aumentando custo e produção.
+
+⸻
+
+🎯 Objetivo
+
+* Adicionar progressão ao jogo
+* Aumentar profundidade estratégica
+* Preparar base para late game
+
+⸻
+
+📦 Requisitos obrigatórios
+
+⸻
+
+1. Atualizar estrutura de dados
+
+Arquivo:
+
+game/data/MapData.ts
+
+⸻
+
+Alterar estrutura do tile:
+
+ANTES:
+
+{
+type: TileType
+}
+
+⸻
+
+DEPOIS:
+
+{
+type: TileType,
+level: number
+}
+
+⸻
+
+Valor padrão:
+
+level = 1 para buildings
+level = 0 para vazio
+
+⸻
+
+IMPORTANTE:
+
+* Manter compatibilidade com código existente
+
+⸻
+
+⸻
+
+2. Atualizar BUILDING_CONFIG
+
+Arquivo:
+
+game/config/buildings.ts
+
+⸻
+
+Adicionar scaling:
+
+house:
+
+{
+baseCost: 10,
+baseProduction: 1,
+costMultiplier: 1.5,
+productionMultiplier: 1.5
+}
+
+⸻
+
+mine:
+
+{
+baseCost: 20,
+baseProduction: 3,
+costMultiplier: 1.6,
+productionMultiplier: 1.7
+}
+
+⸻
+
+⸻
+
+3. Criar UpgradeManager
+
+Arquivo novo:
+
+game/systems/upgrade/UpgradeManager.ts
+
+⸻
+
+Responsabilidade:
+
+* Processar upgrades
+
+⸻
+
+Escutar evento:
+
+“upgradeRequested”
+
+⸻
+
+Payload:
+
+{
+x,
+y
+}
+
+⸻
+
+Fluxo:
+
+1. Obter tile
+2. Verificar se é building
+
+SE não for → return
+
+⸻
+
+3. Obter level atual
+
+⸻
+
+4. Calcular custo:
+
+cost = baseCost * (costMultiplier ^ level)
+
+⸻
+
+5. Validar gold
+
+SE gold < cost:
+
+emit “buildFailed” (reutilizar sistema)
+
+return
+
+⸻
+
+6. Aplicar upgrade:
+
+level++
+
+⸻
+
+7. Emitir:
+
+“tileUpdated” com novo level
+
+⸻
+
+⸻
+
+4. Atualizar ResourceManager
+
+Arquivo:
+
+game/systems/resource/ResourceManager.ts
+
+⸻
+
+Modificar geração:
+
+ANTES:
+
++1 por building
+
+⸻
+
+DEPOIS:
+
+production = baseProduction * (productionMultiplier ^ (level - 1))
+
+⸻
+
+Somar produção total corretamente
+
+⸻
+
+⸻
+
+5. Atualizar GameBridge
+
+Arquivo:
+
+game/core/GameBridge.ts
+
+⸻
+
+Adicionar:
+
+requestUpgrade(x, y)
+
+⸻
+
+Implementação:
+
+eventBus.emit(“upgradeRequested”, { x, y })
+
+⸻
+
+⸻
+
+6. Atualizar UI (SelectedTilePanel)
+
+Arquivo:
+
+ui/hud/SelectedTilePanel.tsx
+
+⸻
+
+Adicionar botão:
+
+“Upgrade”
+
+⸻
+
+Mostrar:
+
+* nível atual
+* custo do próximo nível
+
+⸻
+
+Ao clicar:
+
+gameBridge.requestUpgrade(x, y)
+
+⸻
+
+⸻
+
+7. Reatividade
+
+Painel deve atualizar quando:
+
+* tile muda
+* level muda
+
+⸻
+
+⸻
+
+8. Visual opcional (leve)
+
+Tile pode mudar levemente com level:
+
+* escala
+* cor
+* borda
+
+⸻
+
+⸻
+
+9. Integração na MainScene
+
+Adicionar:
+
+new UpgradeManager(…)
+
+⸻
+
+⸻
+
+10. NÃO FAZER
+
+* Não calcular economia na UI
+* Não duplicar lógica de custo
+* Não ignorar validação central
+
+⸻
+
+🧪 Resultado esperado
+
+Selecionar building:
+
+* mostra nível
+
+Clicar upgrade:
+
+* consome gold
+* aumenta nível
+
+Produção:
+
+* aumenta com nível
+
+Sem gold:
+
+* bloqueia e mostra erro
+
+⸻
+
+🧱 Regras de arquitetura
+
+* UpgradeManager controla upgrade
+* ResourceManager calcula produção
+* GameBridge faz ponte
+* UI apenas dispara ação
+
+⸻
+
+✅ Checklist
+
+* Level armazenado corretamente
+* Upgrade funcionando
+* Produção escalando
+* Custo escalando
+* UI atualizando
+* Sem quebra de arquitetura
+
+⸻

@@ -4,4 +4,5 @@ export interface Tile {
   x: number;
   y: number;
   type: TileType;
+  level: number;
 }

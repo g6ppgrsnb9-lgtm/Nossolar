@@ -5,9 +5,11 @@ import { TileType } from "../../../shared/types/MapTypes";
 
 const SAVE_KEY = "game_save";
 
+type TileData = { type: TileType; level: number };
+
 type SaveData = {
   gold: number;
-  tiles: TileType[][];
+  tiles: TileData[][];
   timestamp: number;
 };
 
@@ -54,9 +56,13 @@ export class SaveSystem {
 
       for (let y = 0; y < data.tiles.length; y++) {
         for (let x = 0; x < data.tiles[y].length; x++) {
-          const type = data.tiles[y][x];
+          const entry = data.tiles[y][x];
+          const type: TileType = typeof entry === "string" ? (entry as TileType) : entry.type;
+          const level: number = typeof entry === "string" ? 1 : entry.level;
+
           this.mapData.setTileType(x, y, type);
-          this.eventBus.emit("tileUpdated", { x, y, type });
+          if (level > 1) this.mapData.setTileLevel(x, y, level);
+          this.eventBus.emit("tileUpdated", { x, y, type, level });
         }
       }
 
