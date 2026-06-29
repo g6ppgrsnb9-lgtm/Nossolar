@@ -22,6 +22,8 @@ export type GameTickEvent = {
 
 export type SaveGameEvent = { timestamp: number };
 export type LoadGameEvent = { timestamp: number };
+export type GameSavedEvent = { timestamp: number };
+export type GameLoadedEvent = { timestamp: number };
 
 export type GameEventMap = {
   tileSelected: TileSelectedEvent;
@@ -30,6 +32,8 @@ export type GameEventMap = {
   gameTick: GameTickEvent;
   saveGame: SaveGameEvent;
   loadGame: LoadGameEvent;
+  gameSaved: GameSavedEvent;
+  gameLoaded: GameLoadedEvent;
 };
 
 export type GameEventName = keyof GameEventMap;

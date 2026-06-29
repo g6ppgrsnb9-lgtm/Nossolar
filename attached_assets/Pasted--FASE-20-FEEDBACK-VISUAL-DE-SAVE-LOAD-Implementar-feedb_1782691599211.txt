@@ -1,0 +1,198 @@
+🧩 FASE 20 — FEEDBACK VISUAL DE SAVE / LOAD
+
+Implementar feedback visual no HUD ao salvar e carregar o jogo.
+
+⸻
+
+🎯 Objetivo
+
+* Informar o jogador quando o jogo foi salvo
+* Informar quando foi carregado
+* Manter padrão de UI reativa via eventos
+
+⸻
+
+📦 Requisitos obrigatórios
+
+⸻
+
+1. Atualizar EventTypes
+
+Arquivo:
+
+shared/types/EventTypes.ts
+
+Adicionar:
+
+“gameSaved”
+“gameLoaded”
+
+Payload:
+
+gameSaved:
+
+{
+timestamp: number
+}
+
+gameLoaded:
+
+{
+timestamp: number
+}
+
+⸻
+
+2. Atualizar SaveSystem
+
+Arquivo:
+
+game/systems/save/SaveSystem.ts
+
+⸻
+
+Após salvar com sucesso:
+
+eventBus.emit(“gameSaved”, {
+timestamp: Date.now()
+})
+
+⸻
+
+Após carregar com sucesso:
+
+eventBus.emit(“gameLoaded”, {
+timestamp: Date.now()
+})
+
+⸻
+
+IMPORTANTE:
+
+* Emitir apenas se operação for bem sucedida
+* NÃO emitir em caso de erro
+
+⸻
+
+3. Atualizar GameBridge
+
+Arquivo:
+
+game/core/GameBridge.ts
+
+⸻
+
+Adicionar:
+
+onGameSaved(callback)
+onGameLoaded(callback)
+
+⸻
+
+Implementação:
+
+* Escutar “gameSaved”
+* Escutar “gameLoaded”
+* Repassar para listeners
+
+⸻
+
+4. Atualizar ActionFeedback
+
+Arquivo:
+
+ui/hud/ActionFeedback.tsx
+
+⸻
+
+Expandir comportamento:
+
+Escutar:
+
+* onBuildFailed
+* onGameSaved
+* onGameLoaded
+
+⸻
+
+Mensagens:
+
+buildFailed:
+
+“❌ Ouro insuficiente (10 necessário)”
+
+gameSaved:
+
+“💾 Jogo salvo”
+
+gameLoaded:
+
+“📂 Jogo carregado”
+
+⸻
+
+Comportamento:
+
+* Exibir mensagem
+* Substituir mensagem atual se necessário
+* Resetar timeout (1.5s)
+
+⸻
+
+Estado:
+
+message: string | null
+
+⸻
+
+IMPORTANTE:
+
+* Um único componente controla todos feedbacks
+* NÃO criar múltiplos sistemas de notificação
+
+⸻
+
+5. UI
+
+Nenhuma mudança estrutural necessária
+(ActionFeedback já está no HUD)
+
+⸻
+
+🧪 Resultado esperado
+
+Pressionar S:
+
+* Jogo salva
+* UI mostra “💾 Jogo salvo”
+
+Pressionar L:
+
+* Jogo carrega
+* UI mostra “📂 Jogo carregado”
+
+Erro no load:
+
+* NÃO mostrar mensagem de sucesso
+
+⸻
+
+🧱 Regras de arquitetura
+
+* UI não conhece SaveSystem
+* UI não escuta teclado
+* Tudo passa pelo EventBus
+* GameBridge é a ponte única
+* Feedback centralizado
+
+⸻
+
+✅ Checklist
+
+* Evento gameSaved funcionando
+* Evento gameLoaded funcionando
+* GameBridge repassando eventos
+* ActionFeedback exibindo mensagens
+* Timeout funcionando corretamente
+* Sem duplicação de sistema
+* Arquitetura mantida

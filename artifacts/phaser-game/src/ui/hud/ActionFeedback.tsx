@@ -1,28 +1,48 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { getGameBridge } from "../../game/core/GameRegistry";
 
+type FeedbackEntry = {
+  message: string;
+  color: string;
+};
+
+const FEEDBACK_DURATION = 1500;
+
 export function ActionFeedback() {
-  const [message, setMessage] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<FeedbackEntry | null>(null);
+  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  function show(message: string, color: string) {
+    if (timeoutRef.current) clearTimeout(timeoutRef.current);
+    setFeedback({ message, color });
+    timeoutRef.current = setTimeout(() => setFeedback(null), FEEDBACK_DURATION);
+  }
 
   useEffect(() => {
     const bridge = getGameBridge();
     if (!bridge) return;
 
-    let timeout: ReturnType<typeof setTimeout>;
+    const unsubBuildFailed = bridge.onBuildFailed((data) => {
+      show(`❌ Ouro insuficiente (${data.cost} necessário)`, "rgba(160, 30, 30, 0.9)");
+    });
 
-    const unsubscribe = bridge.onBuildFailed((data) => {
-      setMessage(`❌ Ouro insuficiente (${data.cost} necessário)`);
-      clearTimeout(timeout);
-      timeout = setTimeout(() => setMessage(null), 1500);
+    const unsubSaved = bridge.onGameSaved(() => {
+      show("💾 Jogo salvo", "rgba(30, 100, 30, 0.9)");
+    });
+
+    const unsubLoaded = bridge.onGameLoaded(() => {
+      show("📂 Jogo carregado", "rgba(30, 60, 140, 0.9)");
     });
 
     return () => {
-      unsubscribe();
-      clearTimeout(timeout);
+      unsubBuildFailed();
+      unsubSaved();
+      unsubLoaded();
+      if (timeoutRef.current) clearTimeout(timeoutRef.current);
     };
   }, []);
 
-  if (!message) return null;
+  if (!feedback) return null;
 
   return (
     <div
@@ -31,7 +51,7 @@ export function ActionFeedback() {
         top: 80,
         left: "50%",
         transform: "translateX(-50%)",
-        backgroundColor: "rgba(160, 30, 30, 0.9)",
+        backgroundColor: feedback.color,
         color: "#ffffff",
         padding: "8px 18px",
         fontFamily: "monospace",
@@ -42,7 +62,7 @@ export function ActionFeedback() {
         whiteSpace: "nowrap",
       }}
     >
-      {message}
+      {feedback.message}
     </div>
   );
 }

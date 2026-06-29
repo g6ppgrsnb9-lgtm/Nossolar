@@ -1,11 +1,13 @@
 import { EventBus } from "./EventBus";
-import { TileSelectedEvent, BuildFailedEvent } from "../../shared/types/EventTypes";
+import { TileSelectedEvent, BuildFailedEvent, GameSavedEvent, GameLoadedEvent } from "../../shared/types/EventTypes";
 import { GameMode } from "../../shared/types/GameMode";
 
 type TileCallback = (tile: { x: number; y: number }) => void;
 type ModeCallback = (mode: GameMode) => void;
 type GoldCallback = (gold: number) => void;
 type BuildFailedCallback = (data: BuildFailedEvent) => void;
+type GameSavedCallback = (data: GameSavedEvent) => void;
+type GameLoadedCallback = (data: GameLoadedEvent) => void;
 
 export class GameBridge {
   private selectedTile: { x: number; y: number } | null = null;
@@ -18,6 +20,8 @@ export class GameBridge {
   private goldListeners: GoldCallback[] = [];
 
   private buildFailedListeners: BuildFailedCallback[] = [];
+  private gameSavedListeners: GameSavedCallback[] = [];
+  private gameLoadedListeners: GameLoadedCallback[] = [];
 
   constructor(eventBus: EventBus) {
     eventBus.on("tileSelected", (data: TileSelectedEvent) => {
@@ -28,11 +32,17 @@ export class GameBridge {
     eventBus.on("buildFailed", (data: BuildFailedEvent) => {
       for (const cb of this.buildFailedListeners) cb(data);
     });
+
+    eventBus.on("gameSaved", (data: GameSavedEvent) => {
+      for (const cb of this.gameSavedListeners) cb(data);
+    });
+
+    eventBus.on("gameLoaded", (data: GameLoadedEvent) => {
+      for (const cb of this.gameLoadedListeners) cb(data);
+    });
   }
 
-  getSelectedTile(): { x: number; y: number } | null {
-    return this.selectedTile;
-  }
+  getSelectedTile(): { x: number; y: number } | null { return this.selectedTile; }
 
   onSelectedTileChange(callback: TileCallback): () => void {
     this.tileListeners.push(callback);
@@ -70,5 +80,15 @@ export class GameBridge {
   onBuildFailed(callback: BuildFailedCallback): () => void {
     this.buildFailedListeners.push(callback);
     return () => { this.buildFailedListeners = this.buildFailedListeners.filter((cb) => cb !== callback); };
+  }
+
+  onGameSaved(callback: GameSavedCallback): () => void {
+    this.gameSavedListeners.push(callback);
+    return () => { this.gameSavedListeners = this.gameSavedListeners.filter((cb) => cb !== callback); };
+  }
+
+  onGameLoaded(callback: GameLoadedCallback): () => void {
+    this.gameLoadedListeners.push(callback);
+    return () => { this.gameLoadedListeners = this.gameLoadedListeners.filter((cb) => cb !== callback); };
   }
 }

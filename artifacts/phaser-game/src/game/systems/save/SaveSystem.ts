@@ -34,6 +34,7 @@ export class SaveSystem {
     try {
       localStorage.setItem(SAVE_KEY, JSON.stringify(data));
       console.log("Game saved.");
+      this.eventBus.emit("gameSaved", { timestamp: data.timestamp });
     } catch (e) {
       console.error("Save failed:", e);
     }
@@ -60,6 +61,7 @@ export class SaveSystem {
       }
 
       console.log("Game loaded.");
+      this.eventBus.emit("gameLoaded", { timestamp: Date.now() });
     } catch (e) {
       console.error("Load failed:", e);
     }
