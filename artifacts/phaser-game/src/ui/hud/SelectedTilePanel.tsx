@@ -20,6 +20,14 @@ const TILE_LABELS: Partial<Record<TileType, string>> = {
   mine:     "Mina",
 };
 
+function calcSellValue(cost: number, costMultiplier: number, level: number): number {
+  let total = cost;
+  for (let l = 1; l < level; l++) {
+    total += Math.floor(cost * Math.pow(costMultiplier, l));
+  }
+  return Math.floor(total * 0.5);
+}
+
 function readTile(x: number, y: number): TileInfo {
   const mapData = getMapData();
   if (!mapData) return null;
@@ -47,9 +55,16 @@ export function SelectedTilePanel() {
       }
     });
 
+    const unsubSold = bridge.onBuildingSold(({ x, y }) => {
+      if (selectedPos.current?.x === x && selectedPos.current?.y === y) {
+        setTileInfo(readTile(x, y));
+      }
+    });
+
     return () => {
       unsubSelect();
       unsubGold();
+      unsubSold();
     };
   }, []);
 
@@ -59,11 +74,18 @@ export function SelectedTilePanel() {
   const label = TILE_LABELS[tileInfo.type] ?? tileInfo.type;
   const isBuilding = !!buildConfig;
   const upgradeCost = buildConfig ? getUpgradeCost(buildConfig, tileInfo.level) : null;
+  const sellValue = buildConfig
+    ? calcSellValue(buildConfig.cost, buildConfig.costMultiplier, tileInfo.level)
+    : null;
 
   function handleUpgrade() {
     if (!tileInfo) return;
-    const bridge = getGameBridge();
-    bridge?.requestUpgrade(tileInfo.x, tileInfo.y);
+    getGameBridge()?.requestUpgrade(tileInfo.x, tileInfo.y);
+  }
+
+  function handleSell() {
+    if (!tileInfo) return;
+    getGameBridge()?.sellBuilding(tileInfo.x, tileInfo.y);
   }
 
   return (
@@ -92,29 +114,44 @@ export function SelectedTilePanel() {
       {buildConfig && (
         <>
           <div style={{ opacity: 0.8, fontSize: 12, pointerEvents: "none" }}>
-            💰 Custo base: {buildConfig.cost}
+            ⚡ +{(buildConfig.production * Math.pow(buildConfig.productionMultiplier, tileInfo.level - 1)).toFixed(1)}/s
           </div>
-          <div style={{ opacity: 0.8, fontSize: 12, pointerEvents: "none" }}>
-            ⚡ Produção: +{(buildConfig.production * Math.pow(buildConfig.productionMultiplier, tileInfo.level - 1)).toFixed(1)}/s
+          <div style={{ display: "flex", gap: 6, marginTop: 6 }}>
+            <button
+              onClick={handleUpgrade}
+              style={{
+                flex: 1,
+                padding: "4px 6px",
+                fontFamily: "monospace",
+                fontSize: 11,
+                fontWeight: "bold",
+                cursor: "pointer",
+                border: "none",
+                borderRadius: 3,
+                backgroundColor: "#c47f17",
+                color: "#fff",
+              }}
+            >
+              ⬆ {upgradeCost}💰
+            </button>
+            <button
+              onClick={handleSell}
+              style={{
+                flex: 1,
+                padding: "4px 6px",
+                fontFamily: "monospace",
+                fontSize: 11,
+                fontWeight: "bold",
+                cursor: "pointer",
+                border: "none",
+                borderRadius: 3,
+                backgroundColor: "#2a6b3a",
+                color: "#fff",
+              }}
+            >
+              💰 +{sellValue}
+            </button>
           </div>
-          <button
-            onClick={handleUpgrade}
-            style={{
-              marginTop: 6,
-              padding: "4px 10px",
-              fontFamily: "monospace",
-              fontSize: 12,
-              fontWeight: "bold",
-              cursor: "pointer",
-              border: "none",
-              borderRadius: 3,
-              backgroundColor: "#c47f17",
-              color: "#fff",
-              width: "100%",
-            }}
-          >
-            ⬆ Upgrade — {upgradeCost} 💰
-          </button>
         </>
       )}
     </div>

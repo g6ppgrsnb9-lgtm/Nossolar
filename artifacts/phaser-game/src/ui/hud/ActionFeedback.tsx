@@ -34,10 +34,20 @@ export function ActionFeedback() {
       show("📂 Jogo carregado", "rgba(30, 60, 140, 0.9)");
     });
 
+    const unsubSold = bridge.onBuildingSold((data) => {
+      show(`💰 Vendido (+${data.gold} ouro)`, "rgba(30, 100, 30, 0.9)");
+    });
+
+    const unsubSellFailed = bridge.onSellFailed(() => {
+      show("❌ Nada para vender", "rgba(160, 30, 30, 0.9)");
+    });
+
     return () => {
       unsubBuildFailed();
       unsubSaved();
       unsubLoaded();
+      unsubSold();
+      unsubSellFailed();
       if (timeoutRef.current) clearTimeout(timeoutRef.current);
     };
   }, []);

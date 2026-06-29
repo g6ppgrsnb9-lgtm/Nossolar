@@ -27,6 +27,9 @@ export type LoadGameEvent = { timestamp: number };
 export type GameSavedEvent = { timestamp: number };
 export type GameLoadedEvent = { timestamp: number };
 export type UpgradeRequestedEvent = { x: number; y: number };
+export type SellRequestedEvent = { x: number; y: number };
+export type BuildingSoldEvent = { x: number; y: number; gold: number };
+export type SellFailedEvent = { x: number; y: number; reason: string };
 
 export type GameEventMap = {
   tileSelected: TileSelectedEvent;
@@ -39,6 +42,9 @@ export type GameEventMap = {
   gameSaved: GameSavedEvent;
   gameLoaded: GameLoadedEvent;
   upgradeRequested: UpgradeRequestedEvent;
+  sellRequested: SellRequestedEvent;
+  buildingSold: BuildingSoldEvent;
+  sellFailed: SellFailedEvent;
 };
 
 export type GameEventName = keyof GameEventMap;

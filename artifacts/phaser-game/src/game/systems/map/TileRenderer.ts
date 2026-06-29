@@ -27,6 +27,10 @@ export class TileRenderer {
     eventBus.on("tileUpdated", (_data: TileUpdatedEvent) => {
       this.redraw();
     });
+
+    eventBus.on("buildingSold", () => {
+      this.redraw();
+    });
   }
 
   draw() {

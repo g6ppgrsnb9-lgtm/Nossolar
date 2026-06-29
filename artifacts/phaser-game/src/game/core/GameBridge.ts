@@ -1,5 +1,5 @@
 import { EventBus } from "./EventBus";
-import { TileSelectedEvent, BuildFailedEvent, GameSavedEvent, GameLoadedEvent } from "../../shared/types/EventTypes";
+import { TileSelectedEvent, BuildFailedEvent, GameSavedEvent, GameLoadedEvent, BuildingSoldEvent, SellFailedEvent } from "../../shared/types/EventTypes";
 import { GameMode } from "../../shared/types/GameMode";
 import { TileType } from "../../shared/types/MapTypes";
 
@@ -10,6 +10,8 @@ type BuildFailedCallback = (data: BuildFailedEvent) => void;
 type GameSavedCallback = (data: GameSavedEvent) => void;
 type GameLoadedCallback = (data: GameLoadedEvent) => void;
 type BuildTypeCallback = (type: TileType) => void;
+type BuildingSoldCallback = (data: BuildingSoldEvent) => void;
+type SellFailedCallback = (data: SellFailedEvent) => void;
 
 export class GameBridge {
   private eventBus: EventBus;
@@ -30,6 +32,9 @@ export class GameBridge {
   private currentBuildType: TileType = "house";
   private buildTypeListeners: BuildTypeCallback[] = [];
 
+  private buildingSoldListeners: BuildingSoldCallback[] = [];
+  private sellFailedListeners: SellFailedCallback[] = [];
+
   constructor(eventBus: EventBus) {
     this.eventBus = eventBus;
 
@@ -48,6 +53,14 @@ export class GameBridge {
 
     eventBus.on("gameLoaded", (data: GameLoadedEvent) => {
       for (const cb of this.gameLoadedListeners) cb(data);
+    });
+
+    eventBus.on("buildingSold", (data: BuildingSoldEvent) => {
+      for (const cb of this.buildingSoldListeners) cb(data);
+    });
+
+    eventBus.on("sellFailed", (data: SellFailedEvent) => {
+      for (const cb of this.sellFailedListeners) cb(data);
     });
   }
 
@@ -115,5 +128,19 @@ export class GameBridge {
 
   requestUpgrade(x: number, y: number) {
     this.eventBus.emit("upgradeRequested", { x, y });
+  }
+
+  sellBuilding(x: number, y: number) {
+    this.eventBus.emit("sellRequested", { x, y });
+  }
+
+  onBuildingSold(callback: BuildingSoldCallback): () => void {
+    this.buildingSoldListeners.push(callback);
+    return () => { this.buildingSoldListeners = this.buildingSoldListeners.filter((cb) => cb !== callback); };
+  }
+
+  onSellFailed(callback: SellFailedCallback): () => void {
+    this.sellFailedListeners.push(callback);
+    return () => { this.sellFailedListeners = this.sellFailedListeners.filter((cb) => cb !== callback); };
   }
 }
