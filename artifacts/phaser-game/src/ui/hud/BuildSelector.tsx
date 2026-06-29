@@ -12,14 +12,22 @@ const LABELS: Partial<Record<TileType, string>> = {
 
 export function BuildSelector() {
   const [activeBuildType, setActiveBuildType] = useState<TileType>("house");
+  const [mode, setMode] = useState("build");
 
   useEffect(() => {
     const bridge = getGameBridge();
     if (!bridge) return;
     setActiveBuildType(bridge.getBuildType());
-    const unsub = bridge.onBuildTypeChanged((type) => setActiveBuildType(type));
-    return unsub;
+    setMode(bridge.getMode());
+    const unsubBuildType = bridge.onBuildTypeChanged((type) => setActiveBuildType(type));
+    const unsubMode = bridge.onModeChange((m) => setMode(m));
+    return () => {
+      unsubBuildType();
+      unsubMode();
+    };
   }, []);
+
+  if (mode !== "build") return null;
 
   function handleSelect(type: TileType) {
     const bridge = getGameBridge();
