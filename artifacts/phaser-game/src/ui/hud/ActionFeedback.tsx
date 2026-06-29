@@ -50,6 +50,10 @@ export function ActionFeedback() {
       show(`✅ Evento: ${data.label} encerrado`, "rgba(60, 80, 120, 0.95)");
     });
 
+    const unsubMissionCompleted = bridge.onMissionCompleted((data) => {
+      show(`🏆 ${data.title} concluída! +${data.reward} ouro`, "rgba(140, 80, 10, 0.97)");
+    });
+
     return () => {
       unsubBuildFailed();
       unsubSaved();
@@ -58,6 +62,7 @@ export function ActionFeedback() {
       unsubSellFailed();
       unsubEventStarted();
       unsubEventEnded();
+      unsubMissionCompleted();
       if (timeoutRef.current) clearTimeout(timeoutRef.current);
     };
   }, []);

@@ -44,5 +44,6 @@ export class UpgradeManager {
     this.gameBridge.setGold(gold - cost);
 
     this.eventBus.emit("tileUpdated", { x, y, type: tile.type, level: newLevel });
+    this.eventBus.emit("buildingUpgraded", {});
   }
 }

@@ -1,0 +1,172 @@
+// 🧩 FASE 33 — SISTEMA DE MISSÕES (OBJECTIVOS + PROGRESSÃO + RECOMPENSAS)
+
+// ==========================
+// 🎯 MISSION CONFIG
+// ==========================
+
+export type MissionId = "mine100" | "build5" | "upgrade3";
+
+export interface MissionConfig {
+  id: MissionId;
+  title: string;
+  description: string;
+
+  target: number;
+  rewardGold: number;
+
+  type: "mine" | "build" | "upgrade";
+}
+
+export const MissionConfig: Record<MissionId, MissionConfig> = {
+  mine100: {
+    id: "mine100",
+    title: "Minerador iniciante",
+    description: "Minere 100 vezes",
+    target: 100,
+    rewardGold: 500,
+    type: "mine",
+  },
+
+  build5: {
+    id: "build5",
+    title: "Construtor",
+    description: "Construa 5 estruturas",
+    target: 5,
+    rewardGold: 800,
+    type: "build",
+  },
+
+  upgrade3: {
+    id: "upgrade3",
+    title: "Evolução",
+    description: "Faça 3 upgrades",
+    target: 3,
+    rewardGold: 1200,
+    type: "upgrade",
+  },
+};
+
+// ==========================
+// 🧠 MISSION MANAGER
+// ==========================
+
+type EventBus = {
+  emit: (event: string, data?: any) => void;
+  on?: (event: string, cb: Function) => void;
+};
+
+export class MissionManager {
+  private eventBus: EventBus;
+
+  private progress: Record<string, number> = {};
+  private completed: Set<string> = new Set();
+
+  constructor(eventBus: EventBus) {
+    this.eventBus = eventBus;
+
+    this.init();
+  }
+
+  private init() {
+    Object.keys(MissionConfig).forEach((id) => {
+      this.progress[id] = 0;
+    });
+  }
+
+  // ==========================
+  // 📡 LISTEN EVENTS
+  // ==========================
+
+  bind() {
+    this.eventBus.on?.("tileMined", () => {
+      this.addProgress("mine", 1);
+    });
+
+    this.eventBus.on?.("buildingPlaced", () => {
+      this.addProgress("build", 1);
+    });
+
+    this.eventBus.on?.("buildingUpgraded", () => {
+      this.addProgress("upgrade", 1);
+    });
+  }
+
+  // ==========================
+  // 📊 PROGRESS SYSTEM
+  // ==========================
+
+  private addProgress(type: MissionConfig["type"], value: number) {
+    Object.values(MissionConfig).forEach((mission) => {
+      if (mission.type !== type) return;
+      if (this.completed.has(mission.id)) return;
+
+      this.progress[mission.id] += value;
+
+      if (this.progress[mission.id] >= mission.target) {
+        this.completeMission(mission.id);
+      }
+    });
+  }
+
+  // ==========================
+  // 🏁 COMPLETE MISSION
+  // ==========================
+
+  private completeMission(id: MissionId) {
+    const mission = MissionConfig[id];
+
+    if (!mission) return;
+
+    this.completed.add(id);
+
+    this.eventBus.emit("missionCompleted", {
+      id,
+      reward: mission.rewardGold,
+    });
+
+    this.eventBus.emit("addGold", {
+      amount: mission.rewardGold,
+    });
+  }
+
+  // ==========================
+  // 📊 GET STATE
+  // ==========================
+
+  getMissionState() {
+    return Object.values(MissionConfig).map((m) => ({
+      id: m.id,
+      title: m.title,
+      description: m.description,
+      progress: this.progress[m.id],
+      target: m.target,
+      completed: this.completed.has(m.id),
+    }));
+  }
+}
+
+// ==========================
+// 🔗 GAMEBRIDGE INTEGRATION
+// ==========================
+
+export function connectMissions(eventBus: EventBus, missionManager: MissionManager) {
+  missionManager.bind();
+}
+
+// ==========================
+// 🖥️ HUD HELPERS
+// ==========================
+
+export function getMissionHUD(missionManager: MissionManager) {
+  return missionManager.getMissionState();
+}
+
+// ==========================
+// 📣 FEEDBACK
+// ==========================
+
+export function connectMissionFeedback(eventBus: EventBus, actionFeedback: any) {
+  eventBus.on?.("missionCompleted", ({ id, reward }: any) => {
+    actionFeedback.show(`Missão concluída! +${reward} ouro`);
+  });
+}

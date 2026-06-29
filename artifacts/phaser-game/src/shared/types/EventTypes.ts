@@ -50,6 +50,23 @@ export type EventTickEvent = {
 };
 export type EventEndedEvent = { id: GameEventId; label: string };
 
+// ── Mission events ───────────────────────────────────────────────
+export type BuildingPlacedEvent = Record<string, never>;
+export type BuildingUpgradedEvent = Record<string, never>;
+export type TileMinedEvent = Record<string, never>;
+export type AddGoldEvent = { amount: number };
+export type MissionCompletedEvent = { id: string; title: string; reward: number };
+export type MissionStateEntry = {
+  id: string;
+  title: string;
+  description: string;
+  progress: number;
+  target: number;
+  rewardGold: number;
+  completed: boolean;
+};
+export type MissionStateChangedEvent = MissionStateEntry[];
+
 export type GameEventMap = {
   tileSelected: TileSelectedEvent;
   tileUpdated: TileUpdatedEvent;
@@ -68,6 +85,13 @@ export type GameEventMap = {
   eventStarted: EventStartedEvent;
   eventTick: EventTickEvent;
   eventEnded: EventEndedEvent;
+  // Mission events
+  buildingPlaced: BuildingPlacedEvent;
+  buildingUpgraded: BuildingUpgradedEvent;
+  tileMined: TileMinedEvent;
+  addGold: AddGoldEvent;
+  missionCompleted: MissionCompletedEvent;
+  missionStateChanged: MissionStateChangedEvent;
 };
 
 export type GameEventName = keyof GameEventMap;

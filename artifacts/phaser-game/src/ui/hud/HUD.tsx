@@ -5,6 +5,7 @@ import { BuildSelector } from "./BuildSelector";
 import { ActionFeedback } from "./ActionFeedback";
 import { EventBanner } from "./EventBanner";
 import { EventControls } from "./EventControls";
+import { MissionPanel } from "./MissionPanel";
 
 export function HUD() {
   return (
@@ -16,6 +17,7 @@ export function HUD() {
       <ActionFeedback />
       <EventBanner />
       <EventControls />
+      <MissionPanel />
     </>
   );
 }

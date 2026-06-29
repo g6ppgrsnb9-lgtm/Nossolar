@@ -61,6 +61,11 @@ export class BuildManager {
 
       this.mapData.setTileType(data.x, data.y, resultType);
       this.eventBus.emit("tileUpdated", { x: data.x, y: data.y, type: resultType });
+
+      // Only count placing a real building (not demolish/grass)
+      if (BUILDING_CONFIG[resultType]) {
+        this.eventBus.emit("buildingPlaced", {});
+      }
     });
   }
 }

@@ -1,5 +1,5 @@
 import { EventBus } from "./EventBus";
-import { TileSelectedEvent, BuildFailedEvent, GameSavedEvent, GameLoadedEvent, BuildingSoldEvent, SellFailedEvent, EventStartedEvent, EventTickEvent, EventEndedEvent } from "../../shared/types/EventTypes";
+import { TileSelectedEvent, BuildFailedEvent, GameSavedEvent, GameLoadedEvent, BuildingSoldEvent, SellFailedEvent, EventStartedEvent, EventTickEvent, EventEndedEvent, AddGoldEvent, MissionCompletedEvent, MissionStateChangedEvent, MissionStateEntry } from "../../shared/types/EventTypes";
 import { GameMode } from "../../shared/types/GameMode";
 import { TileType } from "../../shared/types/MapTypes";
 import { GameEventId } from "../config/EventConfig";
@@ -16,6 +16,8 @@ type SellFailedCallback = (data: SellFailedEvent) => void;
 type EventStartedCallback = (data: EventStartedEvent) => void;
 type EventTickCallback = (data: EventTickEvent) => void;
 type EventEndedCallback = (data: EventEndedEvent) => void;
+type MissionCompletedCallback = (data: MissionCompletedEvent) => void;
+type MissionStateChangedCallback = (data: MissionStateChangedEvent) => void;
 
 export class GameBridge {
   private eventBus: EventBus;
@@ -42,6 +44,10 @@ export class GameBridge {
   private eventStartedListeners: EventStartedCallback[] = [];
   private eventTickListeners: EventTickCallback[] = [];
   private eventEndedListeners: EventEndedCallback[] = [];
+
+  private missionState: MissionStateEntry[] = [];
+  private missionCompletedListeners: MissionCompletedCallback[] = [];
+  private missionStateChangedListeners: MissionStateChangedCallback[] = [];
 
   constructor(eventBus: EventBus) {
     this.eventBus = eventBus;
@@ -81,6 +87,19 @@ export class GameBridge {
 
     eventBus.on("eventEnded", (data: EventEndedEvent) => {
       for (const cb of this.eventEndedListeners) cb(data);
+    });
+
+    eventBus.on("addGold", (data: AddGoldEvent) => {
+      this.setGold(this.currentGold + data.amount);
+    });
+
+    eventBus.on("missionCompleted", (data: MissionCompletedEvent) => {
+      for (const cb of this.missionCompletedListeners) cb(data);
+    });
+
+    eventBus.on("missionStateChanged", (data: MissionStateChangedEvent) => {
+      this.missionState = data;
+      for (const cb of this.missionStateChangedListeners) cb(data);
     });
   }
 
@@ -182,5 +201,18 @@ export class GameBridge {
   onEventEnded(callback: EventEndedCallback): () => void {
     this.eventEndedListeners.push(callback);
     return () => { this.eventEndedListeners = this.eventEndedListeners.filter((cb) => cb !== callback); };
+  }
+
+  // ── Mission system ───────────────────────────────────────────────
+  getMissionState(): MissionStateEntry[] { return this.missionState; }
+
+  onMissionCompleted(callback: MissionCompletedCallback): () => void {
+    this.missionCompletedListeners.push(callback);
+    return () => { this.missionCompletedListeners = this.missionCompletedListeners.filter((cb) => cb !== callback); };
+  }
+
+  onMissionStateChanged(callback: MissionStateChangedCallback): () => void {
+    this.missionStateChangedListeners.push(callback);
+    return () => { this.missionStateChangedListeners = this.missionStateChangedListeners.filter((cb) => cb !== callback); };
   }
 }

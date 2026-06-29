@@ -42,7 +42,7 @@ export class ResourceManager {
         for (let x = 0; x < this.mapData.width; x++) {
           const tile = this.mapData.getTile(x, y);
           if (!tile) continue;
-          const config = BUILDING_CONFIG[tile.type];
+          const config = BUILDING_CONFIG[tile.type as TileType];
           if (!config) continue;
 
           let production = getLevelProduction(config, tile.level);
@@ -57,6 +57,11 @@ export class ResourceManager {
           }
 
           totalProduction += production;
+
+          // Emit tileMined for each mine that is active this tick
+          if (tile.type === "mine") {
+            this.eventBus.emit("tileMined", {});
+          }
         }
       }
 
