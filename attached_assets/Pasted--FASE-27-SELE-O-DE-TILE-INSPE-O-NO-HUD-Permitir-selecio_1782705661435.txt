@@ -1,0 +1,256 @@
+🧩 FASE 27 — SELEÇÃO DE TILE (INSPEÇÃO NO HUD)
+
+Permitir selecionar um tile ao clicar e exibir suas informações no HUD.
+
+⸻
+
+🎯 Objetivo
+
+* Dar feedback detalhado ao jogador
+* Permitir inspeção de tiles/buildings
+* Preparar base para upgrades/interações futuras
+
+⸻
+
+📦 Requisitos obrigatórios
+
+⸻
+
+1. Criar evento de seleção
+
+Arquivo:
+
+shared/types/EventTypes.ts
+
+⸻
+
+Adicionar:
+
+“tileSelected”
+
+⸻
+
+Payload:
+
+{
+x: number,
+y: number
+}
+
+⸻
+
+⸻
+
+2. Atualizar input (MainScene)
+
+Arquivo:
+
+game/scenes/MainScene.ts
+
+⸻
+
+No handler de clique:
+
+ANTES de qualquer ação (build/demolish):
+
+eventBus.emit(“tileSelected”, { x, y })
+
+⸻
+
+IMPORTANTE:
+
+* Sempre dispara seleção
+* Independente da ação
+
+⸻
+
+⸻
+
+3. Atualizar GameBridge
+
+Arquivo:
+
+game/core/GameBridge.ts
+
+⸻
+
+Adicionar:
+
+onTileSelected(callback)
+
+⸻
+
+Implementação:
+
+* Escutar “tileSelected” no EventBus
+* Repassar para listeners
+
+⸻
+
+⸻
+
+4. Criar painel de informação
+
+Arquivo novo:
+
+ui/hud/SelectedTilePanel.tsx
+
+⸻
+
+Responsabilidade:
+
+* Exibir dados do tile selecionado
+
+⸻
+
+Estado interno:
+
+selectedTile
+
+⸻
+
+Estrutura:
+
+{
+x,
+y,
+type
+}
+
+⸻
+
+⸻
+
+5. Obter dados do tile
+
+Ao receber seleção:
+
+1. Obter MapData (via bridge ou acesso controlado)
+2. Buscar tipo:
+
+mapData.getTileType(x, y)
+
+⸻
+
+Salvar no estado
+
+⸻
+
+⸻
+
+6. Exibir no UI
+
+Mostrar:
+
+* Posição (x, y)
+* Tipo do tile
+
+⸻
+
+Se vazio:
+
+“Terreno vazio”
+
+⸻
+
+Se building:
+
+mostrar nome:
+
+* house
+* mine
+
+⸻
+
+⸻
+
+7. Reatividade
+
+Componente deve:
+
+* escutar onTileSelected
+* atualizar automaticamente
+
+⸻
+
+⸻
+
+8. Integração no HUD
+
+Arquivo:
+
+ui/hud/HUD.tsx
+
+⸻
+
+Adicionar:
+
+<SelectedTilePanel />
+
+⸻
+
+Posição:
+
+* canto inferior ou lateral
+
+⸻
+
+⸻
+
+9. UX extra (opcional leve)
+
+Destacar tile selecionado no grid:
+
+* reutilizar HighlightManager
+* cor diferente (ex: amarelo)
+
+⸻
+
+⸻
+
+10. NÃO FAZER
+
+* Não alterar lógica de build
+* Não acoplar UI com EventBus
+* Não duplicar estado do mapa
+
+⸻
+
+🧪 Resultado esperado
+
+Clicar em qualquer tile:
+
+* HUD atualiza com info
+
+Tile vazio:
+
+* mostra “Terreno vazio”
+
+Tile com building:
+
+* mostra tipo correto
+
+Trocar seleção:
+
+* UI atualiza instantaneamente
+
+⸻
+
+🧱 Regras de arquitetura
+
+* UI só usa GameBridge
+* GameBridge repassa eventos
+* MapData continua fonte da verdade
+* Nenhuma lógica de jogo na UI
+
+⸻
+
+✅ Checklist
+
+* Evento tileSelected funcionando
+* GameBridge repassando
+* UI exibindo corretamente
+* Atualização em tempo real
+* Sem acoplamento indevido
+
+⸻
