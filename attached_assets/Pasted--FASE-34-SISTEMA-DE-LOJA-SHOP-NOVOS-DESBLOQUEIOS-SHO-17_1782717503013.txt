@@ -1,0 +1,148 @@
+// 🧩 FASE 34 — SISTEMA DE LOJA (SHOP) + NOVOS DESBLOQUEIOS
+
+// ==========================
+// 🏪 SHOP CONFIG
+// ==========================
+
+export type ShopItemId = "mineBoost" | "houseBoost" | "eventChance";
+
+export interface ShopItemConfig {
+  id: ShopItemId;
+  name: string;
+  description: string;
+
+  cost: number;
+
+  type: "upgrade" | "unlock" | "boost";
+
+  effect: {
+    target: "mine" | "house" | "event" | "all";
+    multiplier?: number;
+    unlockEvent?: string;
+  };
+}
+
+export const ShopConfig: Record<ShopItemId, ShopItemConfig> = {
+  mineBoost: {
+    id: "mineBoost",
+    name: "Boost de Mineração",
+    description: "Aumenta produção de minas permanentemente",
+    cost: 1500,
+    type: "upgrade",
+    effect: {
+      target: "mine",
+      multiplier: 1.5,
+    },
+  },
+
+  houseBoost: {
+    id: "houseBoost",
+    name: "Boost de Casas",
+    description: "Aumenta produção de casas permanentemente",
+    cost: 1200,
+    type: "upgrade",
+    effect: {
+      target: "house",
+      multiplier: 1.5,
+    },
+  },
+
+  eventChance: {
+    id: "eventChance",
+    name: "Eventos mais frequentes",
+    description: "Aumenta chance de eventos aparecerem",
+    cost: 3000,
+    type: "boost",
+    effect: {
+      target: "event",
+      multiplier: 2,
+    },
+  },
+};
+
+// ==========================
+// 🧠 SHOP MANAGER
+// ==========================
+
+type EventBus = {
+  emit: (event: string, data?: any) => void;
+  on?: (event: string, cb: Function) => void;
+};
+
+export class ShopManager {
+  private eventBus: EventBus;
+  private purchased: Set<ShopItemId> = new Set();
+
+  constructor(eventBus: EventBus) {
+    this.eventBus = eventBus;
+  }
+
+  buyItem(itemId: ShopItemId, gold: number) {
+    const item = ShopConfig[itemId];
+
+    if (!item) return { success: false };
+    if (this.purchased.has(itemId)) return { success: false };
+    if (gold < item.cost) return { success: false };
+
+    this.purchased.add(itemId);
+
+    this.eventBus.emit("shopItemPurchased", {
+      itemId,
+      item,
+    });
+
+    this.applyEffect(item);
+
+    return {
+      success: true,
+      cost: item.cost,
+    };
+  }
+
+  private applyEffect(item: ShopItemConfig) {
+    this.eventBus.emit("shopEffectApplied", {
+      target: item.effect.target,
+      multiplier: item.effect.multiplier ?? 1,
+      unlockEvent: item.effect.unlockEvent,
+    });
+  }
+
+  getPurchasedItems() {
+    return Array.from(this.purchased);
+  }
+}
+
+// ==========================
+// 🔗 GAMEBRIDGE INTEGRATION
+// ==========================
+
+export function connectShop(eventBus: EventBus, shopManager: ShopManager) {
+  eventBus.on?.("buyShopItem", ({ itemId, gold }: any) => {
+    shopManager.buyItem(itemId, gold);
+  });
+}
+
+// ==========================
+// 🖥️ UI STATE HELPERS
+// ==========================
+
+export function getShopState(shopManager: ShopManager) {
+  return Object.values(ShopConfig).map((item) => ({
+    ...item,
+    purchased: shopManager.getPurchasedItems().includes(item.id),
+  }));
+}
+
+// ==========================
+// 📣 FEEDBACK
+// ==========================
+
+export function connectShopFeedback(eventBus: EventBus, actionFeedback: any) {
+  eventBus.on?.("shopItemPurchased", ({ item }) => {
+    actionFeedback.show(`Comprou: ${item.name}`);
+  });
+
+  eventBus.on?.("shopEffectApplied", ({ target }) => {
+    actionFeedback.show(`Efeito aplicado em: ${target}`);
+  });
+}

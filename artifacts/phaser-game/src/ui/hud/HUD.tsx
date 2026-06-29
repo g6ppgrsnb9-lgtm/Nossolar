@@ -6,6 +6,7 @@ import { ActionFeedback } from "./ActionFeedback";
 import { EventBanner } from "./EventBanner";
 import { EventControls } from "./EventControls";
 import { MissionPanel } from "./MissionPanel";
+import { ShopPanel } from "./ShopPanel";
 
 export function HUD() {
   return (
@@ -18,6 +19,7 @@ export function HUD() {
       <EventBanner />
       <EventControls />
       <MissionPanel />
+      <ShopPanel />
     </>
   );
 }

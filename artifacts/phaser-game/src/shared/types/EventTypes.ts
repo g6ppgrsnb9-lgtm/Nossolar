@@ -1,4 +1,5 @@
 import type { GameEventId } from "../../game/config/EventConfig";
+import type { ShopItemId } from "../../game/config/ShopConfig";
 
 export type TileSelectedEvent = {
   x: number;
@@ -67,6 +68,26 @@ export type MissionStateEntry = {
 };
 export type MissionStateChangedEvent = MissionStateEntry[];
 
+// ── Shop events ──────────────────────────────────────────────────
+export type BuyShopItemEvent = { itemId: ShopItemId };
+export type ShopItemPurchasedEvent = { itemId: ShopItemId; name: string };
+export type ShopEffectAppliedEvent = {
+  target: "mine" | "house" | "event" | "all";
+  multiplier: number;
+  unlockEvent?: string;
+};
+export type ShopStateEntry = {
+  id: ShopItemId;
+  name: string;
+  description: string;
+  cost: number;
+  type: string;
+  effectTarget: string;
+  effectMultiplier: number;
+  purchased: boolean;
+};
+export type ShopStateChangedEvent = ShopStateEntry[];
+
 export type GameEventMap = {
   tileSelected: TileSelectedEvent;
   tileUpdated: TileUpdatedEvent;
@@ -92,6 +113,11 @@ export type GameEventMap = {
   addGold: AddGoldEvent;
   missionCompleted: MissionCompletedEvent;
   missionStateChanged: MissionStateChangedEvent;
+  // Shop events
+  buyShopItem: BuyShopItemEvent;
+  shopItemPurchased: ShopItemPurchasedEvent;
+  shopEffectApplied: ShopEffectAppliedEvent;
+  shopStateChanged: ShopStateChangedEvent;
 };
 
 export type GameEventName = keyof GameEventMap;

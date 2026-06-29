@@ -1,7 +1,7 @@
 import { EventBus } from "../../core/EventBus";
 import { GameBridge } from "../../core/GameBridge";
 import { MapData } from "../map/MapData";
-import { TileUpdatedEvent } from "../../../shared/types/EventTypes";
+import { TileUpdatedEvent, ShopEffectAppliedEvent } from "../../../shared/types/EventTypes";
 import { BUILDING_CONFIG, getLevelProduction } from "../../config/BuildingConfig";
 import { EventManager } from "../event/EventManager";
 import { TileType } from "../../../shared/types/MapTypes";
@@ -15,6 +15,12 @@ export class ResourceManager {
   private gameBridge: GameBridge;
   private mapData: MapData;
   private eventManager: EventManager;
+
+  /** Permanent shop multipliers applied on top of event multipliers. */
+  private shopMultiplier: Record<string, number> = {
+    mine: 1,
+    house: 1,
+  };
 
   constructor(eventBus: EventBus, gameBridge: GameBridge, mapData: MapData, eventManager: EventManager) {
     this.eventBus = eventBus;
@@ -34,6 +40,16 @@ export class ResourceManager {
       }
     });
 
+    this.eventBus.on("shopEffectApplied", (data: ShopEffectAppliedEvent) => {
+      if (data.target === "mine" || data.target === "house") {
+        this.shopMultiplier[data.target] = (this.shopMultiplier[data.target] ?? 1) * data.multiplier;
+      } else if (data.target === "all") {
+        for (const key of Object.keys(this.shopMultiplier)) {
+          this.shopMultiplier[key] = (this.shopMultiplier[key] ?? 1) * data.multiplier;
+        }
+      }
+    });
+
     this.eventBus.on("gameTick", () => {
       const activeEvent = this.eventManager.getActiveEvent();
       let totalProduction = 0;
@@ -47,6 +63,13 @@ export class ResourceManager {
 
           let production = getLevelProduction(config, tile.level);
 
+          // Apply permanent shop multiplier for this tile type
+          const shopMult = this.shopMultiplier[tile.type] ?? 1;
+          if (shopMult !== 1) {
+            production = Math.floor(production * shopMult);
+          }
+
+          // Apply temporary event multiplier
           if (activeEvent) {
             const appliesTo =
               activeEvent.target === "all" ||

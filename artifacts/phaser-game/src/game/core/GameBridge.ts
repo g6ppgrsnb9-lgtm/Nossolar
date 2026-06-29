@@ -1,8 +1,9 @@
 import { EventBus } from "./EventBus";
-import { TileSelectedEvent, BuildFailedEvent, GameSavedEvent, GameLoadedEvent, BuildingSoldEvent, SellFailedEvent, EventStartedEvent, EventTickEvent, EventEndedEvent, AddGoldEvent, MissionCompletedEvent, MissionStateChangedEvent, MissionStateEntry } from "../../shared/types/EventTypes";
+import { TileSelectedEvent, BuildFailedEvent, GameSavedEvent, GameLoadedEvent, BuildingSoldEvent, SellFailedEvent, EventStartedEvent, EventTickEvent, EventEndedEvent, AddGoldEvent, MissionCompletedEvent, MissionStateChangedEvent, MissionStateEntry, ShopStateChangedEvent, ShopStateEntry, ShopItemPurchasedEvent } from "../../shared/types/EventTypes";
 import { GameMode } from "../../shared/types/GameMode";
 import { TileType } from "../../shared/types/MapTypes";
 import { GameEventId } from "../config/EventConfig";
+import { SHOP_CONFIG, ShopItemId } from "../config/ShopConfig";
 
 type TileCallback = (tile: { x: number; y: number }) => void;
 type ModeCallback = (mode: GameMode) => void;
@@ -18,6 +19,8 @@ type EventTickCallback = (data: EventTickEvent) => void;
 type EventEndedCallback = (data: EventEndedEvent) => void;
 type MissionCompletedCallback = (data: MissionCompletedEvent) => void;
 type MissionStateChangedCallback = (data: MissionStateChangedEvent) => void;
+type ShopStateChangedCallback = (data: ShopStateChangedEvent) => void;
+type ShopItemPurchasedCallback = (data: ShopItemPurchasedEvent) => void;
 
 export class GameBridge {
   private eventBus: EventBus;
@@ -48,6 +51,10 @@ export class GameBridge {
   private missionState: MissionStateEntry[] = [];
   private missionCompletedListeners: MissionCompletedCallback[] = [];
   private missionStateChangedListeners: MissionStateChangedCallback[] = [];
+
+  private shopState: ShopStateEntry[] = [];
+  private shopStateChangedListeners: ShopStateChangedCallback[] = [];
+  private shopItemPurchasedListeners: ShopItemPurchasedCallback[] = [];
 
   constructor(eventBus: EventBus) {
     this.eventBus = eventBus;
@@ -100,6 +107,15 @@ export class GameBridge {
     eventBus.on("missionStateChanged", (data: MissionStateChangedEvent) => {
       this.missionState = data;
       for (const cb of this.missionStateChangedListeners) cb(data);
+    });
+
+    eventBus.on("shopStateChanged", (data: ShopStateChangedEvent) => {
+      this.shopState = data;
+      for (const cb of this.shopStateChangedListeners) cb(data);
+    });
+
+    eventBus.on("shopItemPurchased", (data: ShopItemPurchasedEvent) => {
+      for (const cb of this.shopItemPurchasedListeners) cb(data);
     });
   }
 
@@ -214,5 +230,31 @@ export class GameBridge {
   onMissionStateChanged(callback: MissionStateChangedCallback): () => void {
     this.missionStateChangedListeners.push(callback);
     return () => { this.missionStateChangedListeners = this.missionStateChangedListeners.filter((cb) => cb !== callback); };
+  }
+
+  // ── Shop system ─────────────────────────────────────────────────
+  getShopState(): ShopStateEntry[] { return this.shopState; }
+
+  buyShopItem(itemId: ShopItemId | string) {
+    const id = itemId as ShopItemId;
+    const item = SHOP_CONFIG[id];
+    if (!item) return;
+    // Guard against double-spend: check purchase state before touching gold
+    const alreadyPurchased = this.shopState.some((s) => s.id === id && s.purchased);
+    if (alreadyPurchased) return;
+    if (this.currentGold < item.cost) return;
+    // Atomic: deduct then emit — ShopManager's own Set prevents re-entry
+    this.setGold(this.currentGold - item.cost);
+    this.eventBus.emit("buyShopItem", { itemId: id });
+  }
+
+  onShopStateChanged(callback: ShopStateChangedCallback): () => void {
+    this.shopStateChangedListeners.push(callback);
+    return () => { this.shopStateChangedListeners = this.shopStateChangedListeners.filter((cb) => cb !== callback); };
+  }
+
+  onShopItemPurchased(callback: ShopItemPurchasedCallback): () => void {
+    this.shopItemPurchasedListeners.push(callback);
+    return () => { this.shopItemPurchasedListeners = this.shopItemPurchasedListeners.filter((cb) => cb !== callback); };
   }
 }

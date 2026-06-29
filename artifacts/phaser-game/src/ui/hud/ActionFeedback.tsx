@@ -54,6 +54,10 @@ export function ActionFeedback() {
       show(`🏆 ${data.title} concluída! +${data.reward} ouro`, "rgba(140, 80, 10, 0.97)");
     });
 
+    const unsubShopPurchased = bridge.onShopItemPurchased((data) => {
+      show(`🛒 Comprado: ${data.name}`, "rgba(30, 100, 160, 0.95)");
+    });
+
     return () => {
       unsubBuildFailed();
       unsubSaved();
@@ -63,6 +67,7 @@ export function ActionFeedback() {
       unsubEventStarted();
       unsubEventEnded();
       unsubMissionCompleted();
+      unsubShopPurchased();
       if (timeoutRef.current) clearTimeout(timeoutRef.current);
     };
   }, []);
