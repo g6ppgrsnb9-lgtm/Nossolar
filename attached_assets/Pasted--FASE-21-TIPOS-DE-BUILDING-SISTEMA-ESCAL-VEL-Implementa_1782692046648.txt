@@ -1,0 +1,223 @@
+🧩 FASE 21 — TIPOS DE BUILDING (SISTEMA ESCALÁVEL)
+
+Implementar sistema de múltiplos tipos de building com diferentes custos e produção.
+
+⸻
+
+🎯 Objetivo
+
+* Permitir diferentes tipos de construção
+* Cada building com:
+    * custo próprio
+    * produção própria
+* Preparar base para economia avançada
+
+⸻
+
+📦 Requisitos obrigatórios
+
+⸻
+
+1. Definir tipos de building
+
+Arquivo:
+
+shared/types/MapTypes.ts
+
+⸻
+
+Adicionar novos tipos:
+
+“house”
+“mine”
+
+⸻
+
+IMPORTANTE:
+
+* Manter compatibilidade com “building” atual
+* Pode mapear “building” → “house” futuramente
+
+⸻
+
+2. Criar configuração de buildings
+
+Arquivo novo:
+
+game/config/BuildingConfig.ts
+
+⸻
+
+Criar objeto:
+
+BUILDING_CONFIG
+
+⸻
+
+Estrutura:
+
+{
+house: {
+cost: 10,
+production: 1
+},
+mine: {
+cost: 20,
+production: 3
+}
+}
+
+⸻
+
+IMPORTANTE:
+
+* Centralizar regras aqui
+* Nenhum valor hardcoded fora desse arquivo
+
+⸻
+
+3. Atualizar BuildManager
+
+Arquivo:
+
+game/systems/build/BuildManager.ts
+
+⸻
+
+Remover custo fixo
+
+⸻
+
+Ao construir:
+
+1. Definir tipo atual (ex: “house”)
+2. Buscar custo:
+
+const cost = BUILDING_CONFIG[type].cost
+
+⸻
+
+3. Validar:
+
+SE gold < cost:
+
+emit “buildFailed” com cost dinâmico
+
+⸻
+
+4. Atualizar tile:
+
+eventBus.emit(“tileUpdated”, {
+x,
+y,
+type
+})
+
+⸻
+
+IMPORTANTE:
+
+* NÃO alterar ResourceManager
+* BuildManager continua só validando
+
+⸻
+
+4. Atualizar ResourceManager
+
+Arquivo:
+
+game/systems/resource/ResourceManager.ts
+
+⸻
+
+No “gameTick”:
+
+1. Percorrer grid
+2. Para cada tile:
+
+SE tile é building:
+
+somar produção:
+
+total += BUILDING_CONFIG[type].production
+
+⸻
+
+Depois:
+
+gameBridge.setGold(current + total)
+
+⸻
+
+IMPORTANTE:
+
+* Produção agora depende do tipo
+* NÃO usar valores fixos
+
+⸻
+
+5. Atualizar TileRenderer
+
+Arquivo:
+
+game/systems/render/TileRenderer.ts
+
+⸻
+
+Adicionar cores diferentes:
+
+house → cor A
+mine → cor B
+
+⸻
+
+Objetivo:
+
+* Diferenciar visualmente
+
+⸻
+
+6. (Opcional simples) Tipo padrão
+
+Se ainda não tiver UI de escolha:
+
+* Build sempre cria “house”
+
+⸻
+
+(Expansão futura: selector de building)
+
+⸻
+
+🧪 Resultado esperado
+
+Construir house:
+
+* custa 10
+* gera +1/s
+
+Construir mine:
+
+* custa 20
+* gera +3/s
+
+⸻
+
+🧱 Regras de arquitetura
+
+* Config centralizada (BuildingConfig)
+* Nenhum número hardcoded
+* ResourceManager continua dono da economia
+* BuildManager só valida
+* Render separado da lógica
+
+⸻
+
+✅ Checklist
+
+* Tipos adicionados
+* Config criada
+* BuildManager usando config
+* ResourceManager usando produção por tipo
+* Render diferenciando tiles
+* Sistema funcionando sem quebra

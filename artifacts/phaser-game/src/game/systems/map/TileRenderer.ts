@@ -6,11 +6,13 @@ import { TileUpdatedEvent } from "../../../shared/types/EventTypes";
 const TILE_SIZE = 32;
 
 const TILE_COLORS: Record<string, number | null> = {
-  grass: 0x4a7c59,
-  water: 0x2a5fa5,
-  stone: 0x7a7a7a,
+  grass:    0x4a7c59,
+  water:    0x2a5fa5,
+  stone:    0x7a7a7a,
   building: 0x777777,
-  empty: null,
+  house:    0xe8a838,
+  mine:     0x6b3a2a,
+  empty:    null,
 };
 
 export class TileRenderer {
