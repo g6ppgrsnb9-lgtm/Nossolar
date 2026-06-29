@@ -1,0 +1,247 @@
+🧩 FASE 26 — GRID HIGHLIGHT (ÁREA VÁLIDA)
+
+Destacar visualmente o tile sob o mouse e opcionalmente uma área ao redor, indicando onde a ação será aplicada.
+
+⸻
+
+🎯 Objetivo
+
+* Melhorar precisão do jogador
+* Dar leitura clara do grid
+* Reforçar feedback visual junto com o preview
+
+⸻
+
+📦 Requisitos obrigatórios
+
+⸻
+
+1. Criar HighlightManager
+
+Arquivo novo:
+
+game/systems/highlight/HighlightManager.ts
+
+⸻
+
+Responsabilidade:
+
+* Renderizar destaque no grid (tile atual e/ou área)
+
+⸻
+
+Dependências:
+
+* EventBus
+* GameBridge
+* Scene
+
+⸻
+
+2. Escutar hover
+
+Evento:
+
+“tileHovered”
+
+⸻
+
+Ao receber:
+
+* salvar tile atual
+* atualizar highlight
+
+⸻
+
+3. Renderizar tile atual
+
+Criar:
+
+* um retângulo ou sprite overlay
+
+⸻
+
+Posição:
+
+* alinhado ao tile (grid)
+
+⸻
+
+Visual:
+
+* borda visível
+* alpha baixo (~0.2–0.3)
+* não bloquear input
+
+⸻
+
+Exemplo Phaser:
+
+this.scene.add.rectangle(x, y, tileSize, tileSize)
+
+⸻
+
+4. Cor baseada no modo
+
+Obter modo:
+
+const mode = gameBridge.getMode()
+
+⸻
+
+Regras:
+
+BUILD:
+
+* cor verde (0x00ff00)
+
+DEMOLISH:
+
+* cor vermelha (0xff0000)
+
+⸻
+
+Aplicar:
+
+setStrokeStyle ou setFillStyle
+
+⸻
+
+5. Integração com validação
+
+Opcional (recomendado):
+
+Se NÃO pode construir:
+
+* forçar cor vermelha mesmo em BUILD
+
+⸻
+
+Usar:
+
+* gold
+* BUILDING_CONFIG
+* tipo atual
+
+⸻
+
+6. Atualização dinâmica
+
+Highlight deve reagir a:
+
+* movimento do mouse
+* mudança de modo
+* mudança de gold
+* mudança de buildType
+
+⸻
+
+Listeners:
+
+gameBridge.onModeChanged
+gameBridge.onGoldChanged
+gameBridge.onBuildTypeChanged
+
+⸻
+
+7. Otimização
+
+Manter:
+
+* currentTile
+
+⸻
+
+SE tile não mudou:
+
+* não recriar
+* apenas atualizar visual se necessário
+
+⸻
+
+8. Ocultar highlight
+
+Quando:
+
+* mouse sair do grid
+* cena pausar/destruir
+
+⸻
+
+Implementar:
+
+setVisible(false)
+
+⸻
+
+9. Integração na MainScene
+
+Arquivo:
+
+game/scenes/MainScene.ts
+
+⸻
+
+Adicionar:
+
+new HighlightManager(…)
+
+⸻
+
+Ordem:
+
+* junto com PreviewManager
+
+⸻
+
+10. NÃO FAZER
+
+* Não alterar MapData
+* Não interferir no clique
+* Não emitir eventos novos desnecessários
+
+⸻
+
+🧪 Resultado esperado
+
+Mover mouse:
+
+* tile atual destacado
+
+Modo BUILD:
+
+* verde (ou vermelho se inválido)
+
+Modo DEMOLISH:
+
+* vermelho
+
+Sem ouro:
+
+* vermelho mesmo em build
+
+Trocar modo:
+
+* cor muda instantaneamente
+
+⸻
+
+🧱 Regras de arquitetura
+
+* Highlight é puramente visual
+* Não altera lógica do jogo
+* Usa GameBridge como fonte de estado
+* Não acessa UI React
+
+⸻
+
+✅ Checklist
+
+* Highlight aparece corretamente
+* Cor muda conforme modo
+* Integra com validação
+* Performance estável
+* Sem flicker
+* Sem interferência no input
+
+⸻
