@@ -1,0 +1,213 @@
+🧩 FASE 22 — SELETOR DE BUILD (UI + INTEGRAÇÃO)
+
+Implementar sistema para o jogador escolher qual tipo de building construir antes de clicar no mapa.
+
+⸻
+
+🎯 Objetivo
+
+* Permitir escolher entre diferentes buildings (house, mine)
+* Integrar UI com sistema de build
+* Manter arquitetura desacoplada
+
+⸻
+
+📦 Requisitos obrigatórios
+
+⸻
+
+1. Atualizar GameBridge
+
+Arquivo:
+
+game/core/GameBridge.ts
+
+⸻
+
+Adicionar estado:
+
+currentBuildType
+
+⸻
+
+Valor inicial:
+
+“house”
+
+⸻
+
+Adicionar métodos:
+
+setBuildType(type)
+getBuildType()
+onBuildTypeChanged(callback)
+
+⸻
+
+Comportamento:
+
+* Armazenar tipo atual
+* Notificar listeners ao mudar
+
+⸻
+
+IMPORTANTE:
+
+* GameBridge continua sem lógica de jogo
+* Apenas estado + eventos
+
+⸻
+
+2. Atualizar BuildManager
+
+Arquivo:
+
+game/systems/build/BuildManager.ts
+
+⸻
+
+Remover tipo fixo
+
+⸻
+
+Ao construir:
+
+1. Obter tipo:
+
+const type = gameBridge.getBuildType()
+
+⸻
+
+2. Buscar config:
+
+const config = BUILDING_CONFIG[type]
+
+⸻
+
+3. Validar usando config.cost
+
+⸻
+
+4. Emitir tileUpdated com type dinâmico
+
+⸻
+
+IMPORTANTE:
+
+* BuildManager não decide tipo
+* Apenas usa o que vem do GameBridge
+
+⸻
+
+3. Criar UI de seleção
+
+Arquivo novo:
+
+ui/hud/BuildSelector.tsx
+
+⸻
+
+Componente:
+
+* Botões para cada tipo:
+    * house
+    * mine
+
+⸻
+
+Exibir:
+
+* Nome
+* Custo
+* Produção
+
+⸻
+
+Ao clicar:
+
+gameBridge.setBuildType(type)
+
+⸻
+
+4. Estado reativo
+
+BuildSelector deve:
+
+* Escutar onBuildTypeChanged
+* Destacar botão ativo
+
+⸻
+
+IMPORTANTE:
+
+* Não acessar EventBus
+* Só usar GameBridge
+
+⸻
+
+5. Integrar no HUD
+
+Arquivo:
+
+ui/hud/HUD.tsx
+
+⸻
+
+Adicionar:
+
+<BuildSelector />
+
+⸻
+
+Posição:
+
+* Próximo ao ModeSelector
+
+⸻
+
+6. Feedback visual
+
+Botão selecionado deve:
+
+* Ter destaque (cor diferente ou borda)
+
+⸻
+
+🧪 Resultado esperado
+
+Selecionar “house”:
+
+* Build cria house
+* Custo 10
+* Produção 1
+
+Selecionar “mine”:
+
+* Build cria mine
+* Custo 20
+* Produção 3
+
+Trocar tipo:
+
+* UI atualiza instantaneamente
+
+⸻
+
+🧱 Regras de arquitetura
+
+* UI não conhece BuildManager
+* BuildManager não conhece UI
+* GameBridge é a ponte
+* Config centralizada
+* Sem hardcode
+
+⸻
+
+✅ Checklist
+
+* GameBridge com buildType
+* BuildManager usando tipo dinâmico
+* UI de seleção criada
+* Botão ativo destacado
+* Integração funcionando
+* Arquitetura mantida

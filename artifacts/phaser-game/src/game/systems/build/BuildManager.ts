@@ -3,19 +3,17 @@ import { EventBus } from "../../core/EventBus";
 import { GameBridge } from "../../core/GameBridge";
 import { TileSelectedEvent } from "../../../shared/types/EventTypes";
 import { TileType } from "../../../shared/types/MapTypes";
-import { BUILDING_CONFIG, isBuildingType } from "../../config/BuildingConfig";
+import { BUILDING_CONFIG } from "../../config/BuildingConfig";
 
 type ModeAction = {
-  requiredTypes?: TileType[];
   requiredType?: TileType;
-  resultType: TileType;
+  requiredTypes?: TileType[];
+  resultType: TileType | "dynamic";
 };
 
-const DEFAULT_BUILD_TYPE: TileType = "house";
-
 const MODE_ACTIONS: Partial<Record<string, ModeAction>> = {
-  build:   { requiredType: "grass", resultType: DEFAULT_BUILD_TYPE },
-  demolish:{ requiredTypes: ["house", "mine", "building"], resultType: "grass" },
+  build:   { requiredType: "grass",                                  resultType: "dynamic" },
+  demolish:{ requiredTypes: ["house", "mine", "building"],           resultType: "grass"   },
 };
 
 export class BuildManager {
@@ -41,7 +39,12 @@ export class BuildManager {
         : tile.type === action.requiredType;
       if (!matchesRequired) return;
 
-      const buildConfig = BUILDING_CONFIG[action.resultType];
+      const resultType: TileType =
+        action.resultType === "dynamic"
+          ? this.gameBridge.getBuildType()
+          : action.resultType;
+
+      const buildConfig = BUILDING_CONFIG[resultType];
       const cost = buildConfig?.cost ?? 0;
 
       if (cost > 0) {
@@ -56,8 +59,8 @@ export class BuildManager {
         }
       }
 
-      this.mapData.setTileType(data.x, data.y, action.resultType);
-      this.eventBus.emit("tileUpdated", { x: data.x, y: data.y, type: action.resultType });
+      this.mapData.setTileType(data.x, data.y, resultType);
+      this.eventBus.emit("tileUpdated", { x: data.x, y: data.y, type: resultType });
     });
   }
 }

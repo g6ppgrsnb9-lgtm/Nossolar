@@ -1,6 +1,7 @@
 import { EventBus } from "./EventBus";
 import { TileSelectedEvent, BuildFailedEvent, GameSavedEvent, GameLoadedEvent } from "../../shared/types/EventTypes";
 import { GameMode } from "../../shared/types/GameMode";
+import { TileType } from "../../shared/types/MapTypes";
 
 type TileCallback = (tile: { x: number; y: number }) => void;
 type ModeCallback = (mode: GameMode) => void;
@@ -8,6 +9,7 @@ type GoldCallback = (gold: number) => void;
 type BuildFailedCallback = (data: BuildFailedEvent) => void;
 type GameSavedCallback = (data: GameSavedEvent) => void;
 type GameLoadedCallback = (data: GameLoadedEvent) => void;
+type BuildTypeCallback = (type: TileType) => void;
 
 export class GameBridge {
   private selectedTile: { x: number; y: number } | null = null;
@@ -22,6 +24,9 @@ export class GameBridge {
   private buildFailedListeners: BuildFailedCallback[] = [];
   private gameSavedListeners: GameSavedCallback[] = [];
   private gameLoadedListeners: GameLoadedCallback[] = [];
+
+  private currentBuildType: TileType = "house";
+  private buildTypeListeners: BuildTypeCallback[] = [];
 
   constructor(eventBus: EventBus) {
     eventBus.on("tileSelected", (data: TileSelectedEvent) => {
@@ -90,5 +95,17 @@ export class GameBridge {
   onGameLoaded(callback: GameLoadedCallback): () => void {
     this.gameLoadedListeners.push(callback);
     return () => { this.gameLoadedListeners = this.gameLoadedListeners.filter((cb) => cb !== callback); };
+  }
+
+  getBuildType(): TileType { return this.currentBuildType; }
+
+  setBuildType(type: TileType) {
+    this.currentBuildType = type;
+    for (const cb of this.buildTypeListeners) cb(type);
+  }
+
+  onBuildTypeChanged(callback: BuildTypeCallback): () => void {
+    this.buildTypeListeners.push(callback);
+    return () => { this.buildTypeListeners = this.buildTypeListeners.filter((cb) => cb !== callback); };
   }
 }

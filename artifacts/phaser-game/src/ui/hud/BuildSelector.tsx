@@ -1,0 +1,71 @@
+import { useEffect, useState } from "react";
+import { getGameBridge } from "../../game/core/GameRegistry";
+import { BUILDING_CONFIG } from "../../game/config/BuildingConfig";
+import { TileType } from "../../shared/types/MapTypes";
+
+const BUILDING_ENTRIES = Object.entries(BUILDING_CONFIG) as [TileType, { cost: number; production: number }][];
+
+const LABELS: Partial<Record<TileType, string>> = {
+  house: "Casa",
+  mine:  "Mina",
+};
+
+export function BuildSelector() {
+  const [activeBuildType, setActiveBuildType] = useState<TileType>("house");
+
+  useEffect(() => {
+    const bridge = getGameBridge();
+    if (!bridge) return;
+    setActiveBuildType(bridge.getBuildType());
+    const unsub = bridge.onBuildTypeChanged((type) => setActiveBuildType(type));
+    return unsub;
+  }, []);
+
+  function handleSelect(type: TileType) {
+    const bridge = getGameBridge();
+    if (!bridge) return;
+    bridge.setBuildType(type);
+  }
+
+  return (
+    <div
+      style={{
+        position: "absolute",
+        top: 12,
+        right: 140,
+        display: "flex",
+        flexDirection: "column",
+        gap: 6,
+        pointerEvents: "auto",
+      }}
+    >
+      {BUILDING_ENTRIES.map(([type, config]) => {
+        const isActive = activeBuildType === type;
+        return (
+          <button
+            key={type}
+            onClick={() => handleSelect(type)}
+            style={{
+              padding: "6px 10px",
+              fontFamily: "monospace",
+              fontSize: 12,
+              fontWeight: "bold",
+              cursor: "pointer",
+              borderRadius: 4,
+              border: isActive ? "2px solid #fff" : "2px solid transparent",
+              backgroundColor: isActive ? "#c47f17" : "rgba(0,0,0,0.6)",
+              color: "#fff",
+              textAlign: "left",
+              minWidth: 110,
+            }}
+          >
+            <div>{LABELS[type] ?? type}</div>
+            <div style={{ fontWeight: "normal", fontSize: 10, opacity: 0.85 }}>
+              💰 {config.cost} · ⚡ +{config.production}/s
+            </div>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
