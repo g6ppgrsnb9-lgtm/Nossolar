@@ -16,6 +16,7 @@ import { PreviewManager } from "../systems/preview/PreviewManager";
 import { HighlightManager } from "../systems/highlight/HighlightManager";
 import { UpgradeManager } from "../systems/upgrade/UpgradeManager";
 import { SellManager } from "../systems/building/SellManager";
+import { EventManager } from "../systems/event/EventManager";
 import { setGameBridge, setMapData } from "../core/GameRegistry";
 
 export class MainScene extends Phaser.Scene {
@@ -48,7 +49,8 @@ export class MainScene extends Phaser.Scene {
 
     new MapInputHandler(this, this.mapData, selectionManager);
     new BuildManager(this.mapData, this.eventBus, gameBridge);
-    new ResourceManager(this.eventBus, gameBridge, this.mapData);
+    const eventManager = new EventManager(this.eventBus);
+    new ResourceManager(this.eventBus, gameBridge, this.mapData, eventManager);
     new TimeSystem(this, this.eventBus);
     new SaveSystem(this.eventBus, gameBridge, this.mapData);
     new UpgradeManager(this.eventBus, gameBridge, this.mapData);

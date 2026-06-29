@@ -1,0 +1,167 @@
+// 🧩 FASE 32 — SISTEMA DE EVENTOS TEMPORÁRIOS
+
+// ==========================
+// 🎯 EVENT CONFIG
+// ==========================
+
+export type GameEventId = "doubleGold" | "boostMine";
+
+export interface GameEventConfig {
+  duration: number;
+  multiplier: number;
+  target?: "mine" | "all";
+}
+
+export const EventConfig: Record<GameEventId, GameEventConfig> = {
+  doubleGold: {
+    duration: 10,
+    multiplier: 2,
+    target: "all",
+  },
+
+  boostMine: {
+    duration: 15,
+    multiplier: 2,
+    target: "mine",
+  },
+};
+
+// ==========================
+// 🧠 EVENT MANAGER
+// ==========================
+
+type EventBus = {
+  emit: (event: string, data?: any) => void;
+  on?: (event: string, cb: Function) => void;
+};
+
+export class EventManager {
+  private eventBus: EventBus;
+
+  private activeEvent: {
+    id: GameEventId;
+    remaining: number;
+    multiplier: number;
+    target?: string;
+  } | null = null;
+
+  constructor(eventBus: EventBus) {
+    this.eventBus = eventBus;
+  }
+
+  startEvent(eventId: GameEventId) {
+    const config = EventConfig[eventId];
+
+    this.activeEvent = {
+      id: eventId,
+      remaining: config.duration,
+      multiplier: config.multiplier,
+      target: config.target,
+    };
+
+    this.eventBus.emit("eventStarted", this.activeEvent);
+  }
+
+  tick() {
+    if (!this.activeEvent) return;
+
+    this.activeEvent.remaining -= 1;
+
+    if (this.activeEvent.remaining <= 0) {
+      this.endEvent();
+    }
+  }
+
+  getActiveEvent() {
+    return this.activeEvent;
+  }
+
+  private endEvent() {
+    if (!this.activeEvent) return;
+
+    this.eventBus.emit("eventEnded", this.activeEvent);
+    this.activeEvent = null;
+  }
+}
+
+// ==========================
+// 🔗 GAMEBRIDGE
+// ==========================
+
+export class GameBridge {
+  eventBus: EventBus;
+  eventManager: EventManager;
+
+  constructor(eventBus: EventBus, eventManager: EventManager) {
+    this.eventBus = eventBus;
+    this.eventManager = eventManager;
+  }
+
+  startEvent(eventId: string) {
+    this.eventBus.emit("startEvent", { eventId });
+  }
+}
+
+// ==========================
+// 🔌 EVENTBUS CONNECTION
+// ==========================
+
+export function connectEvents(eventBus: EventBus, eventManager: EventManager) {
+  eventBus.on?.("startEvent", ({ eventId }: any) => {
+    eventManager.startEvent(eventId);
+  });
+}
+
+// ==========================
+// ⏱️ GAME LOOP
+// ==========================
+
+export function gameTick(eventManager: EventManager) {
+  eventManager.tick();
+}
+
+// ==========================
+// 💰 RESOURCE MANAGER
+// ==========================
+
+export class ResourceManager {
+  eventManager: EventManager;
+
+  constructor(eventManager: EventManager) {
+    this.eventManager = eventManager;
+  }
+
+  getGold(base: number) {
+    const event = this.eventManager.getActiveEvent();
+
+    if (!event) return base;
+
+    return base * event.multiplier;
+  }
+}
+
+// ==========================
+// 🖥️ HUD
+// ==========================
+
+export function getEventHUD(eventManager: EventManager) {
+  const event = eventManager.getActiveEvent();
+
+  return event
+    ? `🔥 ${event.id} (${event.remaining}s)`
+    : null;
+}
+
+// ==========================
+// 📣 FEEDBACK
+// ==========================
+
+export function connectEventFeedback(eventBus: EventBus, actionFeedback: any) {
+  eventBus.on?.("eventStarted", () => {
+    actionFeedback.show("Evento iniciado!");
+  });
+
+  eventBus.on?.("eventEnded", () => {
+    actionFeedback.show("Evento finalizado!");
+  });
+}

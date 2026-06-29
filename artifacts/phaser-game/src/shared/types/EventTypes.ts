@@ -1,3 +1,5 @@
+import type { GameEventId } from "../../game/config/EventConfig";
+
 export type TileSelectedEvent = {
   x: number;
   y: number;
@@ -31,6 +33,23 @@ export type SellRequestedEvent = { x: number; y: number };
 export type BuildingSoldEvent = { x: number; y: number; gold: number };
 export type SellFailedEvent = { x: number; y: number; reason: string };
 
+export type StartEventEvent = { eventId: GameEventId };
+export type EventStartedEvent = {
+  id: GameEventId;
+  remaining: number;
+  multiplier: number;
+  target?: "mine" | "all";
+  label: string;
+};
+export type EventTickEvent = {
+  id: GameEventId;
+  remaining: number;
+  multiplier: number;
+  target?: "mine" | "all";
+  label: string;
+};
+export type EventEndedEvent = { id: GameEventId; label: string };
+
 export type GameEventMap = {
   tileSelected: TileSelectedEvent;
   tileUpdated: TileUpdatedEvent;
@@ -45,6 +64,10 @@ export type GameEventMap = {
   sellRequested: SellRequestedEvent;
   buildingSold: BuildingSoldEvent;
   sellFailed: SellFailedEvent;
+  startEvent: StartEventEvent;
+  eventStarted: EventStartedEvent;
+  eventTick: EventTickEvent;
+  eventEnded: EventEndedEvent;
 };
 
 export type GameEventName = keyof GameEventMap;

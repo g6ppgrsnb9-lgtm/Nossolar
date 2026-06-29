@@ -3,6 +3,8 @@ import { GameInfoPanel } from "./GameInfoPanel";
 import { ModeSelector } from "./ModeSelector";
 import { BuildSelector } from "./BuildSelector";
 import { ActionFeedback } from "./ActionFeedback";
+import { EventBanner } from "./EventBanner";
+import { EventControls } from "./EventControls";
 
 export function HUD() {
   return (
@@ -12,6 +14,8 @@ export function HUD() {
       <ModeSelector />
       <BuildSelector />
       <ActionFeedback />
+      <EventBanner />
+      <EventControls />
     </>
   );
 }

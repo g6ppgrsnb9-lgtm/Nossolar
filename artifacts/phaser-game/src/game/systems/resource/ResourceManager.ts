@@ -3,6 +3,8 @@ import { GameBridge } from "../../core/GameBridge";
 import { MapData } from "../map/MapData";
 import { TileUpdatedEvent } from "../../../shared/types/EventTypes";
 import { BUILDING_CONFIG, getLevelProduction } from "../../config/BuildingConfig";
+import { EventManager } from "../event/EventManager";
+import { TileType } from "../../../shared/types/MapTypes";
 
 const GOLD_ON_PLACE: Partial<Record<string, number>> = {
   grass: +5,
@@ -12,14 +14,16 @@ export class ResourceManager {
   private eventBus: EventBus;
   private gameBridge: GameBridge;
   private mapData: MapData;
+  private eventManager: EventManager;
 
-  constructor(eventBus: EventBus, gameBridge: GameBridge, mapData: MapData) {
+  constructor(eventBus: EventBus, gameBridge: GameBridge, mapData: MapData, eventManager: EventManager) {
     this.eventBus = eventBus;
     this.gameBridge = gameBridge;
     this.mapData = mapData;
+    this.eventManager = eventManager;
 
     this.eventBus.on("tileUpdated", (data: TileUpdatedEvent) => {
-      const buildConfig = BUILDING_CONFIG[data.type];
+      const buildConfig = BUILDING_CONFIG[data.type as TileType];
       if (buildConfig) {
         this.gameBridge.setGold(this.gameBridge.getGold() - buildConfig.baseCost);
         return;
@@ -31,15 +35,31 @@ export class ResourceManager {
     });
 
     this.eventBus.on("gameTick", () => {
+      const activeEvent = this.eventManager.getActiveEvent();
       let totalProduction = 0;
+
       for (let y = 0; y < this.mapData.height; y++) {
         for (let x = 0; x < this.mapData.width; x++) {
           const tile = this.mapData.getTile(x, y);
           if (!tile) continue;
           const config = BUILDING_CONFIG[tile.type];
-          if (config) totalProduction += getLevelProduction(config, tile.level);
+          if (!config) continue;
+
+          let production = getLevelProduction(config, tile.level);
+
+          if (activeEvent) {
+            const appliesTo =
+              activeEvent.target === "all" ||
+              (activeEvent.target === "mine" && tile.type === "mine");
+            if (appliesTo) {
+              production = Math.floor(production * activeEvent.multiplier);
+            }
+          }
+
+          totalProduction += production;
         }
       }
+
       if (totalProduction === 0) return;
       this.gameBridge.setGold(this.gameBridge.getGold() + totalProduction);
     });

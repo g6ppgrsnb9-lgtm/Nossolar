@@ -42,12 +42,22 @@ export function ActionFeedback() {
       show("❌ Nada para vender", "rgba(160, 30, 30, 0.9)");
     });
 
+    const unsubEventStarted = bridge.onEventStarted((data) => {
+      show(`🔥 Evento: ${data.label} iniciado!`, "rgba(180, 110, 10, 0.95)");
+    });
+
+    const unsubEventEnded = bridge.onEventEnded((data) => {
+      show(`✅ Evento: ${data.label} encerrado`, "rgba(60, 80, 120, 0.95)");
+    });
+
     return () => {
       unsubBuildFailed();
       unsubSaved();
       unsubLoaded();
       unsubSold();
       unsubSellFailed();
+      unsubEventStarted();
+      unsubEventEnded();
       if (timeoutRef.current) clearTimeout(timeoutRef.current);
     };
   }, []);

@@ -1,7 +1,8 @@
 import { EventBus } from "./EventBus";
-import { TileSelectedEvent, BuildFailedEvent, GameSavedEvent, GameLoadedEvent, BuildingSoldEvent, SellFailedEvent } from "../../shared/types/EventTypes";
+import { TileSelectedEvent, BuildFailedEvent, GameSavedEvent, GameLoadedEvent, BuildingSoldEvent, SellFailedEvent, EventStartedEvent, EventTickEvent, EventEndedEvent } from "../../shared/types/EventTypes";
 import { GameMode } from "../../shared/types/GameMode";
 import { TileType } from "../../shared/types/MapTypes";
+import { GameEventId } from "../config/EventConfig";
 
 type TileCallback = (tile: { x: number; y: number }) => void;
 type ModeCallback = (mode: GameMode) => void;
@@ -12,6 +13,9 @@ type GameLoadedCallback = (data: GameLoadedEvent) => void;
 type BuildTypeCallback = (type: TileType) => void;
 type BuildingSoldCallback = (data: BuildingSoldEvent) => void;
 type SellFailedCallback = (data: SellFailedEvent) => void;
+type EventStartedCallback = (data: EventStartedEvent) => void;
+type EventTickCallback = (data: EventTickEvent) => void;
+type EventEndedCallback = (data: EventEndedEvent) => void;
 
 export class GameBridge {
   private eventBus: EventBus;
@@ -34,6 +38,10 @@ export class GameBridge {
 
   private buildingSoldListeners: BuildingSoldCallback[] = [];
   private sellFailedListeners: SellFailedCallback[] = [];
+
+  private eventStartedListeners: EventStartedCallback[] = [];
+  private eventTickListeners: EventTickCallback[] = [];
+  private eventEndedListeners: EventEndedCallback[] = [];
 
   constructor(eventBus: EventBus) {
     this.eventBus = eventBus;
@@ -61,6 +69,18 @@ export class GameBridge {
 
     eventBus.on("sellFailed", (data: SellFailedEvent) => {
       for (const cb of this.sellFailedListeners) cb(data);
+    });
+
+    eventBus.on("eventStarted", (data: EventStartedEvent) => {
+      for (const cb of this.eventStartedListeners) cb(data);
+    });
+
+    eventBus.on("eventTick", (data: EventTickEvent) => {
+      for (const cb of this.eventTickListeners) cb(data);
+    });
+
+    eventBus.on("eventEnded", (data: EventEndedEvent) => {
+      for (const cb of this.eventEndedListeners) cb(data);
     });
   }
 
@@ -142,5 +162,25 @@ export class GameBridge {
   onSellFailed(callback: SellFailedCallback): () => void {
     this.sellFailedListeners.push(callback);
     return () => { this.sellFailedListeners = this.sellFailedListeners.filter((cb) => cb !== callback); };
+  }
+
+  // ── Event system ────────────────────────────────────────────────
+  startEvent(eventId: GameEventId) {
+    this.eventBus.emit("startEvent", { eventId });
+  }
+
+  onEventStarted(callback: EventStartedCallback): () => void {
+    this.eventStartedListeners.push(callback);
+    return () => { this.eventStartedListeners = this.eventStartedListeners.filter((cb) => cb !== callback); };
+  }
+
+  onEventTick(callback: EventTickCallback): () => void {
+    this.eventTickListeners.push(callback);
+    return () => { this.eventTickListeners = this.eventTickListeners.filter((cb) => cb !== callback); };
+  }
+
+  onEventEnded(callback: EventEndedCallback): () => void {
+    this.eventEndedListeners.push(callback);
+    return () => { this.eventEndedListeners = this.eventEndedListeners.filter((cb) => cb !== callback); };
   }
 }
