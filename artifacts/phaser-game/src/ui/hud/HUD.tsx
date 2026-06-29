@@ -7,6 +7,7 @@ import { EventBanner } from "./EventBanner";
 import { EventControls } from "./EventControls";
 import { MissionPanel } from "./MissionPanel";
 import { ShopPanel } from "./ShopPanel";
+import { CharacterPanel } from "./CharacterPanel";
 
 export function HUD() {
   return (
@@ -20,6 +21,7 @@ export function HUD() {
       <EventControls />
       <MissionPanel />
       <ShopPanel />
+      <CharacterPanel />
     </>
   );
 }

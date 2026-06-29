@@ -68,6 +68,25 @@ export type MissionStateEntry = {
 };
 export type MissionStateChangedEvent = MissionStateEntry[];
 
+// ── Character events ─────────────────────────────────────────────
+export type CharacterJob = "worker" | "miner" | "builder" | null;
+export type CharacterSnapshot = {
+  id: string;
+  name: string;
+  age: number;
+  needs: { hunger: number; energy: number; happiness: number };
+  job: CharacterJob;
+  isAlive: boolean;
+};
+export type CreateCharacterEvent = { name: string };
+export type FeedCharacterEvent = { id: string; amount: number };
+export type RestCharacterEvent = { id: string; amount: number };
+export type AssignJobEvent = { id: string; job: CharacterJob };
+export type CharacterCreatedEvent = CharacterSnapshot;
+export type CharacterUpdatedEvent = CharacterSnapshot;
+export type CharacterDiedEvent = CharacterSnapshot;
+export type CharactersStateChangedEvent = CharacterSnapshot[];
+
 // ── Shop events ──────────────────────────────────────────────────
 export type BuyShopItemEvent = { itemId: ShopItemId };
 export type ShopItemPurchasedEvent = { itemId: ShopItemId; name: string };
@@ -113,6 +132,15 @@ export type GameEventMap = {
   addGold: AddGoldEvent;
   missionCompleted: MissionCompletedEvent;
   missionStateChanged: MissionStateChangedEvent;
+  // Character events
+  createCharacter: CreateCharacterEvent;
+  feedCharacter: FeedCharacterEvent;
+  restCharacter: RestCharacterEvent;
+  assignJob: AssignJobEvent;
+  characterCreated: CharacterCreatedEvent;
+  characterUpdated: CharacterUpdatedEvent;
+  characterDied: CharacterDiedEvent;
+  charactersStateChanged: CharactersStateChangedEvent;
   // Shop events
   buyShopItem: BuyShopItemEvent;
   shopItemPurchased: ShopItemPurchasedEvent;

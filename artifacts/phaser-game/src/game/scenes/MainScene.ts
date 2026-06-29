@@ -19,6 +19,7 @@ import { SellManager } from "../systems/building/SellManager";
 import { EventManager } from "../systems/event/EventManager";
 import { MissionManager } from "../systems/mission/MissionManager";
 import { ShopManager } from "../systems/shop/ShopManager";
+import { CharacterManager } from "../systems/character/CharacterManager";
 import { setGameBridge, setMapData } from "../core/GameRegistry";
 
 export class MainScene extends Phaser.Scene {
@@ -29,6 +30,7 @@ export class MainScene extends Phaser.Scene {
   private highlightManager!: HighlightManager;
   private missionManager!: MissionManager;
   private shopManager!: ShopManager;
+  private characterManager!: CharacterManager;
 
   constructor() {
     super({ key: "MainScene" });
@@ -57,6 +59,7 @@ export class MainScene extends Phaser.Scene {
     new ResourceManager(this.eventBus, gameBridge, this.mapData, eventManager);
     this.missionManager = new MissionManager(this.eventBus);
     this.shopManager = new ShopManager(this.eventBus);
+    this.characterManager = new CharacterManager(this.eventBus);
     new TimeSystem(this, this.eventBus);
     new SaveSystem(this.eventBus, gameBridge, this.mapData);
     new UpgradeManager(this.eventBus, gameBridge, this.mapData);
@@ -84,5 +87,6 @@ export class MainScene extends Phaser.Scene {
     this.highlightManager?.destroy();
     this.missionManager?.destroy();
     this.shopManager?.destroy();
+    this.characterManager?.destroy();
   }
 }

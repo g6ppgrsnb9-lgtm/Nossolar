@@ -1,5 +1,5 @@
 import { EventBus } from "./EventBus";
-import { TileSelectedEvent, BuildFailedEvent, GameSavedEvent, GameLoadedEvent, BuildingSoldEvent, SellFailedEvent, EventStartedEvent, EventTickEvent, EventEndedEvent, AddGoldEvent, MissionCompletedEvent, MissionStateChangedEvent, MissionStateEntry, ShopStateChangedEvent, ShopStateEntry, ShopItemPurchasedEvent } from "../../shared/types/EventTypes";
+import { TileSelectedEvent, BuildFailedEvent, GameSavedEvent, GameLoadedEvent, BuildingSoldEvent, SellFailedEvent, EventStartedEvent, EventTickEvent, EventEndedEvent, AddGoldEvent, MissionCompletedEvent, MissionStateChangedEvent, MissionStateEntry, ShopStateChangedEvent, ShopStateEntry, ShopItemPurchasedEvent, CharacterSnapshot, CharactersStateChangedEvent, CharacterDiedEvent, CharacterJob } from "../../shared/types/EventTypes";
 import { GameMode } from "../../shared/types/GameMode";
 import { TileType } from "../../shared/types/MapTypes";
 import { GameEventId } from "../config/EventConfig";
@@ -21,6 +21,8 @@ type MissionCompletedCallback = (data: MissionCompletedEvent) => void;
 type MissionStateChangedCallback = (data: MissionStateChangedEvent) => void;
 type ShopStateChangedCallback = (data: ShopStateChangedEvent) => void;
 type ShopItemPurchasedCallback = (data: ShopItemPurchasedEvent) => void;
+type CharactersChangedCallback = (data: CharactersStateChangedEvent) => void;
+type CharacterDiedCallback = (data: CharacterDiedEvent) => void;
 
 export class GameBridge {
   private eventBus: EventBus;
@@ -55,6 +57,10 @@ export class GameBridge {
   private shopState: ShopStateEntry[] = [];
   private shopStateChangedListeners: ShopStateChangedCallback[] = [];
   private shopItemPurchasedListeners: ShopItemPurchasedCallback[] = [];
+
+  private characters: CharacterSnapshot[] = [];
+  private charactersChangedListeners: CharactersChangedCallback[] = [];
+  private characterDiedListeners: CharacterDiedCallback[] = [];
 
   constructor(eventBus: EventBus) {
     this.eventBus = eventBus;
@@ -116,6 +122,15 @@ export class GameBridge {
 
     eventBus.on("shopItemPurchased", (data: ShopItemPurchasedEvent) => {
       for (const cb of this.shopItemPurchasedListeners) cb(data);
+    });
+
+    eventBus.on("charactersStateChanged", (data: CharactersStateChangedEvent) => {
+      this.characters = data;
+      for (const cb of this.charactersChangedListeners) cb(data);
+    });
+
+    eventBus.on("characterDied", (data: CharacterDiedEvent) => {
+      for (const cb of this.characterDiedListeners) cb(data);
     });
   }
 
@@ -256,5 +271,34 @@ export class GameBridge {
   onShopItemPurchased(callback: ShopItemPurchasedCallback): () => void {
     this.shopItemPurchasedListeners.push(callback);
     return () => { this.shopItemPurchasedListeners = this.shopItemPurchasedListeners.filter((cb) => cb !== callback); };
+  }
+
+  // ── Character system ────────────────────────────────────────────
+  getCharacters(): CharacterSnapshot[] { return this.characters; }
+
+  createCharacter(name: string) {
+    this.eventBus.emit("createCharacter", { name });
+  }
+
+  feedCharacter(id: string, amount: number) {
+    this.eventBus.emit("feedCharacter", { id, amount });
+  }
+
+  restCharacter(id: string, amount: number) {
+    this.eventBus.emit("restCharacter", { id, amount });
+  }
+
+  assignJob(id: string, job: CharacterJob) {
+    this.eventBus.emit("assignJob", { id, job });
+  }
+
+  onCharactersChanged(callback: CharactersChangedCallback): () => void {
+    this.charactersChangedListeners.push(callback);
+    return () => { this.charactersChangedListeners = this.charactersChangedListeners.filter((cb) => cb !== callback); };
+  }
+
+  onCharacterDied(callback: CharacterDiedCallback): () => void {
+    this.characterDiedListeners.push(callback);
+    return () => { this.characterDiedListeners = this.characterDiedListeners.filter((cb) => cb !== callback); };
   }
 }

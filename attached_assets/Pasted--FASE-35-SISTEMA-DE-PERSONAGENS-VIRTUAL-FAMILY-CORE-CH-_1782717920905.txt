@@ -1,0 +1,194 @@
+// 🧩 FASE 35 — SISTEMA DE PERSONAGENS (VIRTUAL FAMILY CORE)
+
+// ==========================
+// 👤 CHARACTER TYPES
+// ==========================
+
+export type CharacterId = string;
+
+export interface CharacterNeeds {
+  hunger: number;   // 0–100
+  energy: number;   // 0–100
+  happiness: number; // 0–100
+}
+
+export interface Character {
+  id: CharacterId;
+  name: string;
+
+  age: number;
+
+  needs: CharacterNeeds;
+
+  job?: "worker" | "miner" | "builder" | null;
+
+  isAlive: boolean;
+}
+
+// ==========================
+// 🧠 CHARACTER MANAGER
+// ==========================
+
+type EventBus = {
+  emit: (event: string, data?: any) => void;
+  on?: (event: string, cb: Function) => void;
+};
+
+export class CharacterManager {
+  private eventBus: EventBus;
+
+  private characters: Map<CharacterId, Character> = new Map();
+
+  constructor(eventBus: EventBus) {
+    this.eventBus = eventBus;
+  }
+
+  // ==========================
+  // ➕ CREATE CHARACTER
+  // ==========================
+
+  createCharacter(name: string): Character {
+    const id = `char_${Math.random().toString(36).substring(2, 9)}`;
+
+    const character: Character = {
+      id,
+      name,
+      age: 18,
+
+      needs: {
+        hunger: 100,
+        energy: 100,
+        happiness: 100,
+      },
+
+      job: null,
+      isAlive: true,
+    };
+
+    this.characters.set(id, character);
+
+    this.eventBus.emit("characterCreated", character);
+
+    return character;
+  }
+
+  // ==========================
+  // ⏱️ TICK UPDATE
+  // ==========================
+
+  tick() {
+    this.characters.forEach((char) => {
+      if (!char.isAlive) return;
+
+      // necessidades descem com o tempo
+      char.needs.hunger -= 0.5;
+      char.needs.energy -= 0.3;
+      char.needs.happiness -= 0.2;
+
+      // clamp
+      this.clampNeeds(char);
+
+      // morte por falha extrema
+      if (
+        char.needs.hunger <= 0 ||
+        char.needs.energy <= 0 ||
+        char.needs.happiness <= 0
+      ) {
+        char.isAlive = false;
+        this.eventBus.emit("characterDied", char);
+      }
+    });
+  }
+
+  // ==========================
+  // 🍽️ ACTIONS
+  // ==========================
+
+  feedCharacter(id: CharacterId, amount: number) {
+    const char = this.characters.get(id);
+    if (!char || !char.isAlive) return;
+
+    char.needs.hunger += amount;
+    this.clampNeeds(char);
+
+    this.eventBus.emit("characterUpdated", char);
+  }
+
+  restCharacter(id: CharacterId, amount: number) {
+    const char = this.characters.get(id);
+    if (!char || !char.isAlive) return;
+
+    char.needs.energy += amount;
+    this.clampNeeds(char);
+
+    this.eventBus.emit("characterUpdated", char);
+  }
+
+  // ==========================
+  // 👷 JOB SYSTEM (BASIC)
+  // ==========================
+
+  assignJob(id: CharacterId, job: Character["job"]) {
+    const char = this.characters.get(id);
+    if (!char || !char.isAlive) return;
+
+    char.job = job;
+
+    this.eventBus.emit("characterUpdated", char);
+  }
+
+  // ==========================
+  // 🔧 HELPERS
+  // ==========================
+
+  private clampNeeds(char: Character) {
+    char.needs.hunger = Math.max(0, Math.min(100, char.needs.hunger));
+    char.needs.energy = Math.max(0, Math.min(100, char.needs.energy));
+    char.needs.happiness = Math.max(0, Math.min(100, char.needs.happiness));
+  }
+
+  // ==========================
+  // 📊 GET STATE
+  // ==========================
+
+  getCharacters() {
+    return Array.from(this.characters.values());
+  }
+
+  getCharacter(id: CharacterId) {
+    return this.characters.get(id);
+  }
+}
+
+// ==========================
+// 🔗 GAME LOOP INTEGRATION
+// ==========================
+
+export function connectCharacters(eventBus: EventBus, characterManager: CharacterManager) {
+  // hook externo se precisar
+  eventBus.on?.("gameTick", () => {
+    characterManager.tick();
+  });
+}
+
+// ==========================
+// 🖥️ UI HELPERS
+// ==========================
+
+export function getCharacterState(characterManager: CharacterManager) {
+  return characterManager.getCharacters();
+}
+
+// ==========================
+// 📣 FEEDBACK
+// ==========================
+
+export function connectCharacterFeedback(eventBus: EventBus, actionFeedback: any) {
+  eventBus.on?.("characterCreated", (char: any) => {
+    actionFeedback.show(`Novo personagem: ${char.name}`);
+  });
+
+  eventBus.on?.("characterDied", (char: any) => {
+    actionFeedback.show(`💀 ${char.name} morreu`);
+  });
+}

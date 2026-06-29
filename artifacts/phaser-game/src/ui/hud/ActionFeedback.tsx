@@ -58,6 +58,10 @@ export function ActionFeedback() {
       show(`🛒 Comprado: ${data.name}`, "rgba(30, 100, 160, 0.95)");
     });
 
+    const unsubCharacterDied = bridge.onCharacterDied((data) => {
+      show(`💀 ${data.name} morreu`, "rgba(120, 30, 30, 0.97)");
+    });
+
     return () => {
       unsubBuildFailed();
       unsubSaved();
@@ -68,6 +72,7 @@ export function ActionFeedback() {
       unsubEventEnded();
       unsubMissionCompleted();
       unsubShopPurchased();
+      unsubCharacterDied();
       if (timeoutRef.current) clearTimeout(timeoutRef.current);
     };
   }, []);
