@@ -1,0 +1,194 @@
+🧩 FASE 25 — VALIDAÇÃO VISUAL (PREVIEW INTELIGENTE)
+
+Mostrar no preview quando a construção é inválida (ex: sem ouro), usando feedback visual em tempo real.
+
+⸻
+
+🎯 Objetivo
+
+* Informar o jogador ANTES do clique
+* Evitar tentativa inválida
+* Melhorar UX e tomada de decisão
+
+⸻
+
+📦 Requisitos obrigatórios
+
+⸻
+
+1. Atualizar PreviewManager
+
+Arquivo:
+
+game/systems/preview/PreviewManager.ts
+
+⸻
+
+Adicionar validação em tempo real
+
+⸻
+
+Dentro do handler de “tileHovered”:
+
+1. Obter gold:
+
+const gold = gameBridge.getGold()
+
+⸻
+
+2. Obter tipo:
+
+const type = gameBridge.getBuildType()
+
+⸻
+
+3. Obter config:
+
+const config = BUILDING_CONFIG[type]
+
+⸻
+
+4. Regra de validação:
+
+const canBuild = gold >= config.cost
+
+⸻
+
+2. Aplicar feedback visual
+
+SE canBuild:
+
+* preview normal (alpha 0.5)
+* cor padrão
+
+⸻
+
+SE NÃO pode construir:
+
+* preview vermelho
+* alpha menor (~0.3)
+
+⸻
+
+Exemplo:
+
+this.previewSprite.setTint(0xff0000)
+
+⸻
+
+Quando voltar a poder construir:
+
+this.previewSprite.clearTint()
+
+⸻
+
+3. Atualização dinâmica
+
+IMPORTANTE:
+
+Preview deve reagir também a mudança de gold
+
+⸻
+
+Adicionar escuta:
+
+gameBridge.onGoldChanged(() => {
+revalidar preview atual
+})
+
+⸻
+
+Comportamento:
+
+* Gold muda → preview atualiza automaticamente
+* Sem precisar mover o mouse
+
+⸻
+
+4. Revalidação
+
+Criar função interna:
+
+updatePreviewValidation()
+
+⸻
+
+Responsável por:
+
+* recalcular canBuild
+* aplicar visual correto
+
+⸻
+
+Chamar:
+
+* no hover
+* quando gold mudar
+* quando buildType mudar
+
+⸻
+
+5. Estados
+
+PreviewManager deve manter:
+
+* currentTile
+* currentType
+* canBuild atual
+
+⸻
+
+6. Performance
+
+Evitar recalcular desnecessário:
+
+SE nada mudou → não atualizar sprite
+
+⸻
+
+7. NÃO FAZER
+
+* Não bloquear build aqui
+* Não alterar lógica de BuildManager
+* Não acessar UI
+
+⸻
+
+🧪 Resultado esperado
+
+Gold suficiente:
+
+* preview normal (transparente padrão)
+
+Gold insuficiente:
+
+* preview fica vermelho
+
+Ganhar gold (tick):
+
+* preview volta ao normal automaticamente
+
+Trocar tipo (house → mine):
+
+* preview revalida instantaneamente
+
+⸻
+
+🧱 Regras de arquitetura
+
+* Preview é apenas visual
+* Validação real continua no BuildManager
+* GameBridge fornece estado
+* Sem duplicação de lógica crítica
+
+⸻
+
+✅ Checklist
+
+* Preview muda de cor corretamente
+* Reage ao gold em tempo real
+* Reage ao tipo de building
+* Não interfere na construção
+* Sem bugs de atualização
+
+⸻

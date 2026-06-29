@@ -2,6 +2,7 @@ import Phaser from "phaser";
 import { EventBus } from "../../core/EventBus";
 import { GameBridge } from "../../core/GameBridge";
 import { TileType } from "../../../shared/types/MapTypes";
+import { BUILDING_CONFIG } from "../../config/BuildingConfig";
 
 const TILE_SIZE = 32;
 
@@ -10,15 +11,19 @@ const PREVIEW_COLORS: Partial<Record<TileType, number>> = {
   mine:  0x6b3a2a,
 };
 
+const COLOR_INVALID = 0xff0000;
+
 export class PreviewManager {
   private scene: Phaser.Scene;
   private eventBus: EventBus;
   private gameBridge: GameBridge;
 
   private graphics: Phaser.GameObjects.Graphics;
-  private lastTileX: number = -1;
-  private lastTileY: number = -1;
-  private lastType: TileType | null = null;
+
+  private currentTileX: number = -1;
+  private currentTileY: number = -1;
+  private currentType: TileType | null = null;
+  private currentCanBuild: boolean = true;
   private visible: boolean = false;
 
   constructor(scene: Phaser.Scene, eventBus: EventBus, gameBridge: GameBridge) {
@@ -35,40 +40,65 @@ export class PreviewManager {
         this.hide();
         return;
       }
-      const type = this.gameBridge.getBuildType();
-      this.showAt(x, y, type);
+      this.currentTileX = x;
+      this.currentTileY = y;
+      this.currentType = this.gameBridge.getBuildType();
+      this.updatePreviewValidation();
     });
 
     this.gameBridge.onModeChange((mode) => {
       if (mode !== "build") this.hide();
     });
 
-    this.gameBridge.onBuildTypeChanged(() => {
-      if (this.visible) {
-        this.redraw(this.lastTileX, this.lastTileY, this.gameBridge.getBuildType());
-      }
+    this.gameBridge.onBuildTypeChanged((type) => {
+      this.currentType = type;
+      if (this.visible) this.updatePreviewValidation();
+    });
+
+    this.gameBridge.onGoldChange(() => {
+      if (this.visible) this.updatePreviewValidation();
     });
   }
 
-  private showAt(x: number, y: number, type: TileType) {
-    if (x === this.lastTileX && y === this.lastTileY && type === this.lastType) return;
-    this.redraw(x, y, type);
-  }
+  private updatePreviewValidation() {
+    if (this.currentTileX < 0 || !this.currentType) return;
 
-  private redraw(x: number, y: number, type: TileType) {
-    const color = PREVIEW_COLORS[type];
-    if (color === undefined) {
+    const config = BUILDING_CONFIG[this.currentType];
+    if (!config) {
       this.hide();
       return;
     }
 
-    this.graphics.clear();
-    this.graphics.fillStyle(color, 0.5);
-    this.graphics.fillRect(x * TILE_SIZE, y * TILE_SIZE, TILE_SIZE, TILE_SIZE);
+    const gold = this.gameBridge.getGold();
+    const canBuild = gold >= config.cost;
 
-    this.lastTileX = x;
-    this.lastTileY = y;
-    this.lastType = type;
+    if (
+      this.visible &&
+      canBuild === this.currentCanBuild
+    ) {
+      return;
+    }
+
+    this.currentCanBuild = canBuild;
+    this.redraw();
+  }
+
+  private redraw() {
+    const color = this.currentCanBuild
+      ? (PREVIEW_COLORS[this.currentType!] ?? 0xffffff)
+      : COLOR_INVALID;
+
+    const alpha = this.currentCanBuild ? 0.5 : 0.3;
+
+    this.graphics.clear();
+    this.graphics.fillStyle(color, alpha);
+    this.graphics.fillRect(
+      this.currentTileX * TILE_SIZE,
+      this.currentTileY * TILE_SIZE,
+      TILE_SIZE,
+      TILE_SIZE
+    );
+
     this.visible = true;
   }
 
